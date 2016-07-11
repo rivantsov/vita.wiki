@@ -1,6 +1,17 @@
 For changes before May 2016 check the document at [old location on codeplex](https://vita.codeplex.com/wikipage?title=update_history). 
 
 ##Version 1.8.7.0, July 10 2016
-* **Swagger** - support for Swagger API document pages. 
-
- _(to be completed)_
+This update was driven primarily by current needs of the app that we build at my workplace, so it happens to be more about Web API features rather than ORM/database things. 
+* **Swagger** - support for Swagger API document pages. Run sample BookStore UI app and click on Api Docs link on the right - you will see Swagger UI with 'documentation' for all available controller endpoints. Xml comments are integrated also, look at Login controller, one of the methods shows a doc line. Something to be completed. Look at SwaggerConfig.cs file for the ways to set it up. One change compared to default configuration by Swashbuckle: the setup method is called explicitly (not thru web-init attribute at assembly level) - in this case it must be called before Route config method. Endpoints are grouped by controller name, but you can set group explicitly with ApiGroup attribute. 
+* **OAuth 2.0 Client** (re-)implementation. OAuthClientModule was rebuilt to support full OAuth 2.0 flow. A new demo/test app in samples folder: OAuthClientDemoApp. The module pre-installs the info about some popular OAuth servers (Google, WindowsLive, Facebook, etc), including their 'specifics' expressed as flags. Run the demo app and see full OAuth cycle for each server. Note - you have to provide your own app registration info with target servers; see instructions there right in the app. The module comes with set of API controllers that can be used directly in a web app. 
+* **DataHistory module** - a simple, almost primitive way to save history of changes for a table. BookStore app now uses this module to track every change (and all past versions) of BookReview entities. Look at unit test for the feature to see how it works. Properties for previous versions are saved in a dictionary serialized in a text column.
+* **DataAccess service refactored a bit** - IDataSourceManagementService is no longer there, all methods are in IDataAccessService, which is available directly in EntityApp.DataAccess. For convenience of dynamically hooking up databases (data sources) on the run, there is an event now DataSourceAdd which is fired when data source specified by name in OperationContext is missing - an app code in event handler can dynamically hookup a new data source. Those who use multi-tenant scenario would need to adjust their code a bit. 
+* **OneToOne attribute** - to construct back-ref properties for one-to-one scenarios (when foreign key in child entity is also a primary key in child). Example - look at party module. IOrg entity references IParty (and it is PK also); so IParty has Org property with OneToOne attribute - this is a reference without underlying column, derived from back ref IOrg.Party -> Party. 
+* **New options to disable stored procs and batch mode in entity session** - used in some modules like DbInfo and ErrorLog, that might need to execute db commands when stored procs are 'not ready yet'.
+* **LINQ queires with array parameters** - refinement for MS SQL, now queries have explicit cast to target type in sub-select. The goal is to avoid confusing query optimizer that was picking up index scan instead of seek without this CAST. 
+* **Multiple subtle bug fixes**: 
+    1. Bug in computed property, event firing for DependsOn properties;
+    1. Fixed DateTime parameter 'formatting' in LINQ queries for SQLite;
+    1. Writing wrong current version in DbUpgrageLog module (was writing LoggingApp version, not the main app version)
+    1. Detecting CascadeDelete change attribute on a property - previously was not catching it when it was the only change.     
+ 
