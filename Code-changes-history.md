@@ -1,5 +1,11 @@
 For changes before May 2016 check the document at [old location on codeplex](https://vita.codeplex.com/wikipage?title=update_history). 
 
+##Version 1.8.7.4, Aug 23 2016
+Patch release, mostly bug fixes and minor improvements
+* *MS SQL: XX_ArrayById procs fix* - added CAST expression to generated stored procs, those selecting by array of IDs. Previously was used in LINQ, but forgot to add this to auto-generated procedures
+* *MS SQL: added READ_COMMITTED_SNAPSHOT=ON* script to enable snapshot isolation; turns out this must be done too, to handle locks properly
+* *WebApiClient - added mapping options* - now you can map PascalCase properties in models to all-lower-with-underscore names in JSON. Ex: FirstName <-> first_name; mapping happens automatically (used this in MailChimp client, makes life a bit easier)
+
 ##Version 1.8.7.0, July 10 2016
 This update was driven primarily by current needs of the app that we build at my workplace, so it happens to be more about Web API features rather than ORM/database things. 
 * **Swagger** - support for Swagger API document pages. Run sample BookStore UI app and click on Api Docs link on the left - you will see Swagger UI with 'documentation' for all available controller endpoints. Xml comments are integrated also, look at Login controller, one of the methods shows a doc line. Something to be completed. Look at SwaggerConfig.cs file for the ways to set it up. One change compared to default configuration by Swashbuckle: the setup method is called explicitly (not thru web-init attribute at assembly level) - in this case it must be called before Route config method. Endpoints are grouped by controller name, but you can set group explicitly with ApiGroup attribute. 
