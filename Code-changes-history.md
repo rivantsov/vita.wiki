@@ -1,6 +1,6 @@
 For changes before May 2016 check the document at [old location on codeplex](https://vita.codeplex.com/wikipage?title=update_history). 
 
-##Version 1.9, Aug 23 2016
+##Version 1.9, Oct 6, 2016
 Many bug fixes, refactorings; WebClientLog - new log module 
 * *WebClientLogModule* - for logging all Web client calls (HttpClient). Essentially logs all calls to external APIs. WebApiClient class automatically logs all call into this log/table. The module is part of LoggingApp. 
 * *Bug fix: Views requiring Order-By clause* - fixed. 
