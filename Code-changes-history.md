@@ -6,7 +6,7 @@ Many bug fixes, refactorings; WebClientLog - new log module
 * *Bug fix: Views requiring Order-By clause* - fixed. 
 * *Async-sync bridge - refactored* - the AsyncHelper class refactored; now much simpler implementation of sync/async bridge.
 * *Support for OrderBy attribute on list properties* - now the attribute actually works in these places. PersistOrderIn attribute also sets OrderBy automatically. 
-* *Fixed resetting database scenario in unit tests* - discovered that Extended tests do not work with config option 'ResetDatabase=true'. It even can corrupt installation of the server (MySql). The problem was that the operation was trying to Drop too much - including system tables. Now fixed.  
+* *Fixed resetting database scenario in unit tests* - discovered that Extended tests do not work with config option 'ResetDatabase=true'. It even can corrupt installation of the server (MySql). The problem was that the operation was trying to Drop too much - including system tables. Now fixed. Advice - do not run unit test using DB server's root account.   
 * *Extra login options* - the login info object sent to Login API endpoint now has a property ExpirationType - the client can decide what kind of expiration to use. There is also a new option - LongFixedTerm; a new method/API endpoint - RefreshToken, to get new token before old one expires
 * *Refactoring for .NET Core* - removed dependency on System.Data.DataSet, .NET Core version does not have it.
  
