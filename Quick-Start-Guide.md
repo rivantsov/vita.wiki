@@ -307,7 +307,8 @@ Let's now see how to retrieve entities.
 Note that you have to use 'take' parameter - we specify maximum number of entities to load. 
 
 The 'authors' variable should now contain 2 entities that we just created. These are exactly the same object instances as those in our local variables - the session provides an 'object identity' transparency. No matter how you get entities for the same row in the database, the objects will be the same in the .NET object-reference sense. Session also works as a first-level cache - if you load an entity using its ID, then all consequitive similar calls will be served from session's cache without executing any SQLs. 
-> *Note that session's cache is protected against overflow (known issue in Hibernate which caches references to all loaded records, and runs into 'out-of-memory' when you load 50K** entities). In VITA's session, loaded records are held through weak references which are valid as long as you reference the entity in your client code. This weak reference list is purged regularly. The weak reference is switched into strong reference as soon as you modify an entity - so it never loses an entity that has changes to be submitted._   
+> *Note that session's cache is protected against overflow (known issue in Hibernate which caches references to all loaded records, and runs into 'out-of-memory' when you load 50K** entities). In VITA's session, loaded records are held through weak references which are valid as long as you reference the entity in your client code. This weak reference list is purged regularly. The weak reference is switched into strong reference as soon as you modify an entity - so it never loses an entity that has changes to be submitted.
+   
 We can now get an author by ID and see his books. Just for illustration purpose, we want to ensure that the entity is coming from the database (not from session cache), so we open a new session: 
 ```c#
     var johnId = john.Id; 
