@@ -70,7 +70,7 @@ Note: for production servers the automatic update can be disabled, and generated
 DB-first scenario is also supported - vdbtool application can generate VITA entity definitions from an existing database. 
 
 ### Application initialization - we skip it
-We will skip over the details of initialization code - see sample code for code examples and [VITA Quick Start Guide](guide*quick*start) for more information. The initialization process results in a connected **EntityApp** object - a global singleton containing all meta-information (entity model) and serving as an access point to the physical database. 
+We will skip over the details of initialization code - see sample code for code examples and [VITA Quick Start Guide](quick start guide) for more information. The initialization process results in a connected **EntityApp** object - a global singleton containing all meta-information (entity model) and serving as an access point to the physical database. 
 
 ### Querying entities
 To start actually querying the database, we first must open an entity session - an object representing a connection to the physical database: 
