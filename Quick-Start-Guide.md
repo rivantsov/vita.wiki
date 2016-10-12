@@ -257,7 +257,7 @@ namespace BookStore {
   }//class
 }
 ```
-> *Note: In VITA download package, for Books sample the host of entity app is a unit test project, and entity app singleton is in static property of SetupHelper.cs class.
+> *Note: In VITA download package, for Books sample the host of entity app is a unit test project, and entity app singleton is in static property of Startup class.
 
 The Configure method accepts a single connection string parameter - we assume it comes from app config file. The method is supposed to be called from app-init method, like Application*Start in Global.asax file in ASP.NET app. We instantiate our app object, create MS SQL Driver for Vita, and create DbSettings object with proper parameters (we use mostly defaults here); finally we connect the app to the database. 
 You must create an empty target database manually, before you start the application. Once the Configure method is executed, the database schema is updated - you will see tables matching entity definitions, with keys, indexes and referential integrity constraints. The framework will also create CRUD stored procedures for all entities. Note that schema update functionality is 'difference'-based - if you start the app again, the system will compare the database schema in the database to what it should be according to current state of the entity model, and if there are any differences, it will update the database while preserving the existing data. 
@@ -304,8 +304,8 @@ Let's now see how to retrieve entities.
 ```c#
     var authors = session.GetEntities<IAuthor>(take: 10); 
 ```
-Note that you have to use 'take' parameter - VITA tries to protect you from accidentally loading too much. 
-> *It often happens that SelectAll works OK for test dataset, with small data, but suddently freezes in production when you hit real big-size data; to avoid this, VITA requires you to always specify 'take' argument. With one exception - you can mark an entity with *SmallTable* attribute, and this signals that it's OK to query all. We did not use this attribute, so we have to provide 'take' everywhere._ 
+Note that you have to use 'take' parameter - we specify maximum number of entities to load. 
+
 The 'authors' variable should now contain 2 entities that we just created. These are exactly the same object instances as those in our local variables - the session provides an 'object identity' transparency. No matter how you get entities for the same row in the database, the objects will be the same in the .NET object-reference sense. Session also works as a first-level cache - if you load an entity using its ID, then all consequitive similar calls will be served from session's cache without executing any SQLs. 
 > *Note that session's cache is protected against overflow (known issue in Hibernate which caches references to all loaded records, and runs into 'out-of-memory' when you load 50K** entities). In VITA's session, loaded records are held through weak references which are valid as long as you reference the entity in your client code. This weak reference list is purged regularly. The weak reference is switched into strong reference as soon as you modify an entity - so it never loses an entity that has changes to be submitted._   
 We can now get an author by ID and see his books. Just for illustration purpose, we want to ensure that the entity is coming from the database (not from session cache), so we open a new session: 
