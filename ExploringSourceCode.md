@@ -6,22 +6,25 @@ Download and unzip the download package. Start MS Visual Studio 2013 as an admin
 ::: *VITA projects in Solution Explorer*
 
 The solution projects are grouped into the following solution folders:
-**1.Framework** - core components of VITA. Includes the projects:
+
+1. Framework - core components of VITA.
+Includes the projects:
   * **Vita** - main functionality assembly.
   * **Vita.Web** - Web-related functionality, integration with Web API stack 
-**2.Drivers** - contains database drivers (providers) for different database servers. The following servers are supported:  MS SQL Compact Edition (SQL CE); MySql; Postgres; SQLite. The driver for MS SQL Server is embedded into Vita.dll. 
-**3.Modules** - contains module projects. 
+2. Drivers - drivers (providers) for different database servers. 
+The following servers are supported:  MS SQL Compact Edition (SQL CE); MySql; Postgres; SQLite. The driver for MS SQL Server is embedded into Vita.dll. 
+3. Modules - contains module projects. 
   * **Vita.Modules** - this project is a container for a number of standard modules that are provided out of the box. Contain useful functionality that can be easily imported into your solution.
-**4.Samples** - sample projects.
+4. Samples - sample projects.
   * **Vita.Samples.BookStore** - a sample project implementing simple online book store
   * **Vita.Samples.BookStore.SampleData** - generator of sample data used in unit test. Also contains Google Import facility, to import real books from Google Books API for sample UI project. 
   * **Vita.Samples.BookStore.UI** - a sample  Web BookStore, a Single-Page Application built on AngularJS, with VITA-based API controllers handling the data on the server side.
-**5.UnitTest** - a set of unit-test projects. 
+5. UnitTest - unit-test projects. 
   * **Vita.UnitTests.Common** - a utility library for test projects, not a test container by itself.
   * **Vita.UnitTests.Basic** - unit tests for basic VITA functionality. 
   * **Vita.UnitTests.Extended** - unit tests for advanced functionality; uses sample book store application.
   * **Vita.UnitTests.Web** - unit tests for Web components; uses Web service for sample book store application.
-**6.Tools** folder 
+6. Tools 
   * **Vita.Tools.ToolLib** - tooling library
   * **Vita.Tools.Vdbtool** - a command-line tool; implements::
 *** DB-First scenario - generates entity definitions (c# code) from the pre-existing database
@@ -32,7 +35,7 @@ The solution projects are grouped into the following solution folders:
 The best way to approach the VITA framework and understand what it offers is to explore the unit tests - run them, see the result data in the database and explore the test code. Unit tests include many code snippets illustrating various aspects of the framework - basic CRUD capabilities, LINQ engine, entity caching, authorization framework, various logging/diagnostic facilities, Web API integration.
 The Web-related projects are dependent on Web API packages - they will be downloaded automatically once you first compile the solution. 
  
-**Important - do it first:* 
+## Important - do it first 
 1. Before running the unit tests turn off the 'Break on CLR exceptions' setting in Visual Studio (clear all checkboxes). Use Debug/Exceptions dialog in main VS Menu. Tests and samples throw and handle exceptions, so stopping would disrupt normal test execution. 
 1. Create the following empty databases on local server and adjust the connection strings in App.config files if necessary: **VitaTest**, **VitaBooks**, **VitaBooksLogs** (MS SQL only) . See more on test databases below. 
 
