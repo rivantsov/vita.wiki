@@ -2,7 +2,10 @@
 
 Download and unzip the download package. Start MS Visual Studio 2013 as an administrator and open the VitaAll.sln solution file. You will see a number of folders and projects in the Solution Explorer: 
 
-![VITA - Solution Explorer View](vita_solution_explorer.jpg)
+![VITA - Solution Explorer View](http://github.com/rivantsov/vita/wiki/vita_solution_explorer.jpg)
+
+![Vita solution files](http://github.com/rivantsov/vita/wiki/vita_solution_explorer.jpg)
+
 ::: *VITA projects in Solution Explorer*
 
 The solution projects are grouped into the following solution folders:
