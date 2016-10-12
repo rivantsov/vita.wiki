@@ -231,9 +231,8 @@ We will show the initialization of the entity app in the next section.
 We are going to use MS SQL Server in our example. Using other server types is just as easy, you have to change only the type of database driver you create (but you have to install Vita.Drivers Nuget package which contains these other drivers). 
 Our goal is to initialize and connect our BooksEntityApp. We will use static helper methods. Connected BooksEntityApp instance will be saved as a global singleton; how to manage such objects is a subject of dispute (singletons and globals are baaad - some people say), but for simplicity we will use a static singleton. 
 The initialization code usually 'lives' in the top-level project hosting the app - like WebApi application. 
-The project must references some extra VITA's assemblies: 
+The project must references the following VITA's assemblies: 
 * Vita
-* Vita.Data.MsSql (or other database driver assembly)
 * Vita.Modules (if you use standard modules like ErrorLog - like we do)
 For hosting the init code and global singleton let's create a static BooksStoreConfig.cs class: 
 ```c#
@@ -258,7 +257,8 @@ namespace BookStore {
   }//class
 }
 ```
-> *Note: In VITA download package, for Books sample the host of entity app is a unit test project, and entity app singleton is in static property of SetupHelper.cs class._
+> *Note: In VITA download package, for Books sample the host of entity app is a unit test project, and entity app singleton is in static property of SetupHelper.cs class.
+
 The Configure method accepts a single connection string parameter - we assume it comes from app config file. The method is supposed to be called from app-init method, like Application*Start in Global.asax file in ASP.NET app. We instantiate our app object, create MS SQL Driver for Vita, and create DbSettings object with proper parameters (we use mostly defaults here); finally we connect the app to the database. 
 You must create an empty target database manually, before you start the application. Once the Configure method is executed, the database schema is updated - you will see tables matching entity definitions, with keys, indexes and referential integrity constraints. The framework will also create CRUD stored procedures for all entities. Note that schema update functionality is 'difference'-based - if you start the app again, the system will compare the database schema in the database to what it should be according to current state of the entity model, and if there are any differences, it will update the database while preserving the existing data. 
 We are now ready to execute the database access operations - create publishers, books, authors, and execute CRUD and LINQ operations against the database.
