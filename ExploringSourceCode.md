@@ -1,8 +1,9 @@
 ## Exploring the source code
 
-Download and unzip the download package. Start MS Visual Studio 2013 as an administrator and open the VitaAll.sln solution file. You will see a number of folders and projects in the Solution Explorer: 
+Download and unzip the download package. Start MS Visual Studio 2015 as an administrator and open the VitaAll.sln solution. You will see a number of folders and projects in the Solution Explorer: 
 
-![VITA - Solution Explorer View](vita_vs_solution.jpg)
+![VITA - Solution Explorer View](https://raw.githubusercontent.com/wiki/rivantsov/vita/vita_solution_explorer.JPG)
+
 ::: *VITA projects in Solution Explorer*
 
 The solution projects are grouped into the following solution folders:
@@ -19,6 +20,7 @@ The following servers are supported:  MS SQL Compact Edition (SQL CE); MySql; Po
   * **Vita.Samples.BookStore** - a sample project implementing simple online book store
   * **Vita.Samples.BookStore.SampleData** - generator of sample data used in unit test. Also contains Google Import facility, to import real books from Google Books API for sample UI project. 
   * **Vita.Samples.BookStore.UI** - a sample  Web BookStore, a Single-Page Application built on AngularJS, with VITA-based API controllers handling the data on the server side.
+  * **Vita.Samples.OAuthDemoApp** - the test/demo tool for OAuth 2.0 facilities implemented in VITA.
 5. UnitTest - unit-test projects. 
   * **Vita.UnitTests.Common** - a utility library for test projects, not a test container by itself.
   * **Vita.UnitTests.Basic** - unit tests for basic VITA functionality. 
