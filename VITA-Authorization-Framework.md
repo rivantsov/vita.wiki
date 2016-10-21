@@ -30,14 +30,13 @@ VITA Authorization Framework
 
 Any non-trivial application, especially if it is a business application, requires some level of authorization control - the access to data and functionality varies for different users, and this variability must be enforced by the application, so no privileged data is exposed to non-privileged users. Implementing these authorization requirements might be a big challenge. 
 
-> **VITA implements a complete Role-Based Access Control ([RBAC](http://en.wikipedia.org/wiki/Role-based_access_control)) solution for defining and enforcing the data access rules throughout the application with instance- and property-level granularity.*
+**VITA implements a complete Role-Based Access Control ([RBAC](http://en.wikipedia.org/wiki/Role-based_access_control)) solution for defining and enforcing the data access rules throughout the application with instance- and property-level granularity.**
 
 It implements a robust, non-intrusive authorization layer that transparently works behind the scene and provides full data access control verification, with a minimal performance impact. 
 
 
 <a name="referenceapp"/> 
 ## Reference application - a simple online book store
-
 We start by introducing a reference application that we will use throughout this guide to illustrate the concepts and the implementation of the authorization-enabled solution. Using this sample application makes it easier to understand what kind of problem we are trying to solve.  
 
 Let's imagine we are tasked with creating an online book store. We have books, authors, publishers, users, book reviews, purchase orders and coupons. Users come to our site, browse books catalog, purchase books, and leave reviews on books they bought. Power users (employees of the book store) can manage the catalogs, create coupons, adjust puchase orders and moderate reviews. Book authors can also signup as users, and then edit some information about themselves and about the books they wrote. 
