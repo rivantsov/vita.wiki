@@ -153,7 +153,7 @@ So some queries shown in the previous section are in fact joins. The type of JOI
 ```
 
 
-The second query results in outer join, and returns all authors, some of which are users, and some are not. Note that for non-users the expression 'a.User.UserName' **does not result in null-reference exception - the engine correctly handles it and returns null.* 
+The second query results in outer join, and returns all authors, some of which are users, and some are not. Note that for non-users the expression 'a.User.UserName' does not result in null-reference exception - the engine correctly handles it and returns null. 
 
 In many cases the joins are created and handled automatically, using the information about entity relationships. 
 
