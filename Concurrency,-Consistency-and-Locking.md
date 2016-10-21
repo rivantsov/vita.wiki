@@ -2,7 +2,6 @@
 1. [Overview - preserving consistency with locks](#overview)
 1. [VITA locking API](#api)
 1. [Locks, transactions, connections and exceptions](#connections) 
-1. [Locking Test Fixture](#test)
 1. [ MySql, Postgres](#mysqlpostgres)
 1. [Implementation for MS SQL Server](#mssql)
 1. [NoLock option](#nolock)
@@ -121,40 +120,10 @@ In Web service projects VITA makes all this handling a bit easier for you. Any c
 
 So you do not need to worry too much about open connections in case of error - they will not live long, they will be closed by the framework automatically at the end of web call. 
 
-
-<a name="test"/> 
-### Locking Test Fixture
-
-To verify that locking is working as expected, we need to put it under really stressful test. This test was created, and is in *TestLocking* method in Basic unit test project. The data model contains two tables: 
-
-
-![LockTestSchema.jpg](LockTestSchema.jpg "LockTestSchema.jpg")
-
-*Figure 1: Test data model*
-
-
-We have a document header (Doc) and details (DocDetail) representing a virtual document. Document details is just a set of parameters - Name-Value (string/int) pairs, with unique constraint on (DocId,Name), so parameter name is unique for a document. The internal consistency constraint is that Total in document header is equal to the sum of all values in related *DocDetail* records. We will use this constraint to verify the consistency of the loaded document in doc-read operation. The names in DocDetails are limited to just 5 values: "N0"... "N4", and Value column values are from 0..9 range. 
-
-The test proceeds as follows: 
-1. Create 5 documents named D0..D1
-1. Initialize with zero 2 error counters: update failures (deadlocks) and read failures (consistency check)
-1. Launch 30 threads that repeat 50 times the following operation: 
-1. Randomly pick a document out of 5 created. Randomly pick the action type - UPSERT (update/insert), DELETE, LOAD
-  1. **For UPSERT** : load the document header with update lock; generate random integer value (0..9); randomly pick a value name (N0..N4); if DocDetail with this name exists, update its value to generated random value; otherwise, insert new *DocDetail* row; update total in document header; save changes; 
-  1. **For DELETE** : lock the document header for update; randomly pick a DocDetail name (N0..N4) and delete DocDetail row with this name if it exists; update total in document header; save changes. 
-  1. **For LOAD** : Load document header with shared read lock; load document details records; release the locks. Check the loaded document for consistency: doc.Total == Sum(DocDetail.Value). If consistency check fails, increment error count. 
-1. Wait for all threads to complete the execution. 
-1. Check that error counts are zero. 
-
-*Note: any exceptions thrown inside the loop are caught; the catch block increments the error count, and loop continues._ 
-
-This is a quite heavy test, with unrealistically crowded concurrent access to a few documents - 30 threads beating on 5 docs with random read/writes. The code is sprinkled with *Thread.Yield()* calls, to make more thread switches in the middle of operations. The test passed without problems with VITA locking for MySql and Postgres, but failed with initial implementation for MS SQL Server, clearly proving itself as a good test fixture. With final, fixed implementation for MS SQL the test passes for all 3 servers. 
-
-
 <a name="mysqlpostgres"/> 
 ### Implemenation SQL: MySql, Postgres
 
-Both MySql and Postgres directly implement special SELECT clauses for setting locks. VITA simply adds an appropriate clause to the SELECT-with-lock statement. The following samples show the clauses for both servers. 
+Both MySql and Postgres directly implement special clauses for setting locks. VITA simply adds an appropriate clause to the SELECT-with-lock statement. The following samples show the clauses for both servers. 
 ```c#
 -- MySql
   SELECT * FROM "SomeTable" WHERE "Id" = 123 FOR UPDATE;  
