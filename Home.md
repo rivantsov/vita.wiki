@@ -10,19 +10,19 @@
 
 ## Developer documentation
 
-[Quick start guide]
+[Quick start guide](Quick start guide)
 
-[Database upgrade scenarios]
+[Database upgrade scenarios](Database-upgrade-scenarios)
 
-[DB-First Scenario]
+[DB-first scenario](DB-First-scenario)
 
-[Using VITA in existing project]
+[Using VITA in existing project](Using VITA in existing project)
 
-[LINQ]
+[LINQ](linq)
 
-[Concurrency, Consistency and Locking]
+[Concurrency, Consistency and Locking](Concurrency, Consistency and Locking)
 
-[Authorization framework]
+[Authorization framework](Authorization framework)
 
 
 
