@@ -221,7 +221,7 @@ One final note about cases when system does not add a join, although it supposed
 
 The query will not have a join to the *Publisher* table. The translation engine recognizes that  *b.Publisher.Id* is in fact the value of foreign key in the *Book* table, so no join is needed, it will use the foreign key column directly. 
 
-**Note that table join in SQL for a particular query might (or might not) be based on actual JOIN keyword, or alternatively put join condition in WHERE clause. It depends on the detailed layout of the query, the engine will select an appropriate construct.*
+*Note that table join in SQL for a particular query might (or might not) be based on actual JOIN keyword, or alternatively put join condition in WHERE clause. It depends on the detailed layout of the query, the engine will select an appropriate construct.*
 
 
 <a name="grouping"/> 
