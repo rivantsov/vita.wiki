@@ -32,7 +32,7 @@ Any data operation in VITA starts with **opening of an entity session**:
 ```
 
 
-To construct a LINQ query, you need an instance of *IQueryable<TEntity>_ interface. **Use the *session.EntitySet<TEntity>()* method** to obtain it, and then construct the query:  
+To construct a LINQ query, you need an instance of *IQueryable<TEntity>* interface. Use the *session.EntitySet<TEntity>()* method to obtain it, and then construct the query:  
 
 ```c#
   var qBooksByTitle = from b in session.EntitySet<IBook>()
