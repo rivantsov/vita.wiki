@@ -578,7 +578,7 @@ It is often convenient to use Search methods as universal lookups - not for sear
 ## Update operations with LINQ
 
 Normally LINQ is used for constructing queries that return data from the database using SELECT SQL statements. VITA provides a number of extensions that allow you to construct custom UPDATE, INSERT and DELETE statements against entities/tables using the familiar LINQ syntax. 
-> *Note: we will be using the term 'update LINQ' to mean all types of non-select commands: UPDATE, INSERT, DELETE._  
+ *Note: we will be using the term 'update LINQ' to mean all types of non-select commands: UPDATE, INSERT, DELETE.*  
 
 For example, you can increment prices of all fiction books using the following update query:  
 
