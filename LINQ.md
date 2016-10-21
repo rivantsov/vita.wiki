@@ -360,7 +360,6 @@ CREATE TYPE [dbo].[Vita_ArrayAsTable] AS TABLE(
 The default schema can be changed by setting value in *MsSqlDbDriver.SystemSchema*. 
 
  **Important: If you are using the DB-first scenario with MS SQL Server, and disable database schema updates, then you have to run the SQL to create the type manually in the database.*
-> *Note: in version 1.8.6.0 the type type is created in one of user's schemas. It is changed to 'dbo' in all later versions._
 
 For all other database servers (SQL CE, MySql, SQLite) the handling of *list.Contains* is different. These databases do not support array parameters, so array values are directly embedded, as list of literals, into the 'IN' argument of the translated SQL. 
 
