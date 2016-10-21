@@ -744,7 +744,7 @@ Rather than executing LINQ-based updates immediately, you can schedule them to b
 
 Implementing search methods in RESTful APIs has some specifics, which we will touch in this section. VITA provides integration with ASP.NET Web API through SlimApi technology - a number of artifacts (attributes and base classes) that allow you to easily implement RESTful API controllers, with complete integration with VITA modules and facilities - logging, authentication, security, authorization, etc. 
 
-We will explain a typical Web-enabled search method equivalent to [already discussed book search example](search): 
+We will explain a typical Web-enabled search method equivalent to [already discussed book search example](#search): 
 
 ```c#
   // Sample URL: http://www.bookstore.com/api/books?title=sometitle&skip=10
@@ -761,12 +761,11 @@ We will explain a typical Web-enabled search method equivalent to [already discu
 ```
 
 
-The *ApiGet*, *ApiRoute* attributes are defined by VITA, they are part of SlimAPI facility; they are equivalent to Web API's standard *HttpGet* and *Route* attributes. 
-> *They have similar effect, but using these attributes allows you to avoid referencing Web API packages, so controllers can be defined directly in you core business logic assembly._ 
+The *ApiGet*, *ApiRoute* attributes are defined by VITA, they are part of SlimAPI facility; they are equivalent to Web API's *HttpGet* and *Route* attributes. They have similar effect, but using these attributes allows you to avoid referencing Web API packages, so controllers can be defined directly in you core business logic assembly. 
 
 Similarly, *FromUrl* attribute is equivalent to standard *FromUri* - it specifies that the parameter is an object whose properties are set from the parameters in the call URL. Search criteria has multiple fields, all optional, but Web API routing requires that all parameters of a handler method are present in the URL. The solution is using an object as a parameter with *FromUri* method. The *FromUrl* attribute you see is SlimApi equivalent.  
 
-The method returns *SearchResults<Book>_ object, where *Book* is a model (aka Data Transfer Object, DTO) - a bag of properties representing *IBook* entity in HTTP transmissions, and probably used as JS objects in UI (with data binding). The exact structure of this object is not important, we just assume that there is a conversion extension method *iBook.ToModel()* that converts IBook -> Book model.  
+The method returns *SearchResults<Book>* object, where *Book* is a model (aka Data Transfer Object, DTO) - a bag of properties representing *IBook* entity in HTTP transmissions, and used as JavaScript objects in UI for data binding. The exact structure of this object is not important, we just assume that there is a conversion extension method *iBook.ToModel()* that converts IBook -> Book model.  
 
 Our search method first calls the *DefaultIfNull* extension method; it checks if the search object is null - if yes,  it creates a default instance. It also sets the default sort order if the *OrderBy* property is empty. Finally it sets the default paging parameters Skip, Take (0, 10), to limit the number of returned rows if none were provided. 
 
