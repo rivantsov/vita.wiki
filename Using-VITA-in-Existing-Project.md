@@ -16,7 +16,7 @@ You have a new feature that involves a limited set of existing tables within a b
 
 All tables exist already, so you start by generating entity model interfaces using vdbtool - details here: [DB-First Scenario](db-first-scenario).
 
-Vdbtool does not provide fine-grained filtering options for selecting only the tables you need, only by the schema. As a result you may end up with entity interfaces generated for all tables in the database. That's not a big problem, just locate those you need and copy/paste them into a separate cs file. If the tables/entities you select reference other non-selected tables, follow instructions [here](guide*db-first-scenario).
+Vdbtool does not provide fine-grained filtering options for selecting only the tables you need, only by the schema. As a result you may end up with entity interfaces generated for all tables in the database. That's not a big problem, just locate those you need and copy/paste them into a separate cs file. If the tables/entities you select reference other non-selected tables, follow instructions [here](db-first-scenario#special-case-cutting-a-sub-set-of-tables).
 
 The code generator also generates other startup code you need - EntityModule and EntityApp classes, and a sample startup code. Put this code into your existing solution, call the VITA initialization code at startup of you app, and save the *EntityApp*-derived instance in a global static variable. Use this object to open entity sessions and perform data access in your custom feature code. 
 
