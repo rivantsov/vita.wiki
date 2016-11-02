@@ -6,7 +6,7 @@
 1. [Limitations and special cases in LINQ expressions](#operations)
 1. [Debugging queries - getting the generated SQL](#debug) 
 1. [Include facility - loading related entities](#include) 
-1. [ building queries dynamically](#search) 
+1. [Search: building queries dynamically](#search) 
 1. [Update operations with LINQ](#updates) 
 1. [Query parametetrization and caching](#querycache) 
 1. [LINQ and entity cache](#entitycache) 
