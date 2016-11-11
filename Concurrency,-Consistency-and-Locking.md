@@ -94,7 +94,6 @@ The following sample code shows a typical use of locking methods - for locked up
   }
 ```
 
-
 <a name="connections"/> 
 ### Locks, transactions, connections and exceptions 
 
@@ -123,8 +122,9 @@ So you do not need to worry too much about open connections in case of error - t
 <a name="mysqlpostgres"/> 
 ### Implemenation SQL: MySql, Postgres
 
-Both MySql and Postgres directly implement special clauses for setting locks. VITA simply adds an appropriate clause to the SELECT-with-lock statement. The following samples show the clauses for both servers. 
-```c#
+Both MySql and Postgres directly implement special clauses for setting locks. VITA simply adds an appropriate clause to the SELECT-with-lock statement. The following samples show the clauses for both servers.
+ 
+```SQL
 -- MySql
   SELECT * FROM "SomeTable" WHERE "Id" = 123 FOR UPDATE;  
   SELECT * FROM "SomeTable" WHERE "Id" = 123 LOCK IN SHARE MODE;  
@@ -140,7 +140,7 @@ Use of these clauses results in exact behavior we are looking for. The heavy-hit
 ### Implementation for MS SQL Server
 
 SQL Server does not provide special lock clauses for SELECT statements. Instead, you have table hints. On the surface, it appears there are hints just for the job - based on what you can derive from documentation: 
-```c#
+```SQL
   SELECT * FROM "SomeTable" WITH(UpdLock) WHERE "Id" = 123;  -- exclusive update lock
   SELECT * FROM "SomeTable" WITH(Serializable) WHERE "Id" = 123; -- shared read lock
 ```
@@ -151,9 +151,10 @@ One workaround was found - if we use exclusive update lock (*UpdLock* hint) both
 
 I had to turn to experts for advice, posted a question in TSQL forum, and this resulted in a quite long thread. We finally figured it out. 
 
-Instead of using *With(Serializable)* table hint for document read/lock, we should use a transaction with snapshot isolation level. Using this level requires a database level option to be enabled, it is off by default: 
-```c#
+Instead of using *With(Serializable)* table hint for document read/lock, we should use a transaction with snapshot isolation level. Using this level requires a database level option(s) to be enabled, it is off by default: 
+```SQL
   ALTER DATABASE VitaTest SET ALLOW_SNAPSHOT_ISOLATION ON;
+  ALTER DATABASE VitaTest SET READ_COMMITTED_SNAPSHOT OFF;
 ```
 
 Next, before setting the read lock we need to start a transaction which will define the lifetime of the lock. This transaction should be started with isolation level *Snapshot*. After that, when we load the document header we do not need to use any hints. With snapshot isolation the server will pin the time of transaction start, and will ensure that all the reads in the transaction will bring the data as they were at the beginning of the transaction - with isolation of concurrent updates. So we get a consistent data view without explicit locks.  
