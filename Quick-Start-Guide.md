@@ -76,7 +76,9 @@ Our initial version has some basic book properties (Title, Description, etc) plu
 * *Unlimited* attribute - marks a string or byte array property as a large-blob/memo type, with corresponding Memo column in the database. For MS SQL Server it will be 'nvarchar(MAX)' db type. 
 * *Nullable* attribute - marks the database column as nullable. String properties are not nullable by default (even though .NET String type is a reference type and is compatible with null value). Nullable attribute makes the corresponding column in the database Nullable. Note that PublishedOn property of type DateTime? is nullable in the database. 
 * *Index* attribute - instructs the database engine to create an index on the corresponding column. We expect to query the table searching for books by title, so the index will improve the performance of such queries. For more on indexes see [Notes](#notes) section.
-The Category property is of enum type BookCategory. Vita supports enums out-of-the-box, including bit-type enums (sets of bits, usually marked with *Flags* attribute). PublishedOn property is of nullable value type 'DateTime?' - the corresponding column in the database is a nullable DateTime column. The semantics is obvious and natural - .NET null/DB NULL means that the book is not published. 
+
+The Category property is of enum type *BookCategory*. Vita supports enums out-of-the-box, including bit-type enums (sets of bits, usually marked with *Flags* attribute). PublishedOn property is of nullable value type 'DateTime?' - the corresponding column in the database is a nullable DateTime column. The semantics is obvious and natural - .NET null/DB NULL means that the book is not published. 
+
 Now let's add publishers. Each book has a publisher, and multiple books might have the same publisher, so following normalization rules we define a separate entity/table for publishers: 
 
 ```c#
