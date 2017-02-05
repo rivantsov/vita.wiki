@@ -1,5 +1,29 @@
 For changes before May 2016 check the document at [old location on codeplex](https://vita.codeplex.com/wikipage?title=update_history). 
 
+##Version 1.9.2, Feb 4, 2017
+* The biggest new thing is the **Job Execution Module**. More information here: 
+<https://github.com/rivantsov/vita/blob/master/3.Modules/Vita.Modules/JobExecution/AboutJobEngine.txt>
+* **Upgraded data providers packages** to newest available versions. Except Postgres provider, could not make it work with the latest, upgraded to highest 'working' version. 
+* **LoggingApp** - allow enable modules/logs selectively. 
+* **Login module** - multiple minor changes; if you use this module and/or its API, make sure you double-check all places that might be impacted:     
+    *UserName is not Nullable* anymore in Login module. Good news - *all methods in Login API are now commented*, you can see all information in Swagger (in BooksUI app). LoginInfo object used in Login API is refactored - old bool fields are gone, now only bit flags. URL structure in Rest API for multi-factor login is refactored - look at Swagger page. Refresh token for user session is now returned in LoginResponse - you can use it to refresh session token before it expires. PasswordResetController.StartProcess now returns 'boxed' object with string value inside (see comments on the method for explanation). Bug fix - second login without logout was returning old session token, not new one. Pins and temp password now contain only 'safe' chars - excluding those that look alike (ex: 0 and letter O). New API endpoint to submit point for email verification - not requiring user to be logged in; use it in direct-hit link in email. And some other minor changes in Login module/API.
+* **EntityApp.ActivationLog** - refactored and renamed into SystemLog. EntityApp.ActivationLogPath is deprecated, use SystemLogPath property - assign file name (or full path) to persist system log. System log contains system messages about system startup/shutdown. ErrorLog fixed - in case of failure to write to database, writes to SystemLog, not Windows EventLog (causes permission problems). So in Web apps, make sure app can write to file located at SystemLogPath value. 
+* **SQlite driver** refactored, now relies mostly on default formatting/conversions by SQLite.NET provider. Should fix reported problems of reading existing databases. 
+* New option **DbOptions.AddSchemaToTableName** - for servers like SQlite that do not support schemas; for SQlite the flag is set by default. With this flag, schema is prefixed to table names: mysch_MyTable. Allows better management of big models. 
+* **OAuthClientModule** refactoring/fixes. Added Authorized event fired when OAuth process is completed successfully. Fixed OAuthDemoApp. 
+* **WebApiClient** error handling refactoring; ErrorHandler class/property is removed; new event Error added, to allow custom error processing. 
+* **UpdateQuery** enhancement - now correctly supports skip, take, order-by clauses. 
+* **DisplayAttribute** fixed (and much improved the code), now handles more cases correctly
+* New attribute **PropagateUpdatedOn** - put it on reference property (IBookOrder.Order), and each change of 'this' child entity will cause UpdatedOn property on parent entity (BookOrder) to update, as if the parent was modified itself. Allows tracking of 'last-changed-date' on doc header, including changes to child records ONLY. 
+*  Added **EntitySession.TransactionTags** property - a dictionary that can store extra keys/values, cleared automatically on transaction end. Can be used for things like tracking added extra operations in automatic handlers, to avoid doing it multiple times. Used in PropagateUdatedOn attribute. 
+* **Setting string column to single space** - fixed, now non-nullable string column accepts single space value. (but not string.Empty)
+* Allowing foreign key columns to be declared explicitly - now does not fail if a column like 'Order_Id' is declared explicitly next to IOrderLine.Order property. Previously was failing because .Order property was trying to create underlying column Order_Id. 
+* **Bug fix** - calculated property with both Get and Set was causing error (hanging) at startup; now fixed. 
+* **SearchParams.DefaultIfNull** helper method (used in construction of search queries) now has maxRows parameters; allows you to limit max number of rows to return. 
+* **Preparing for .NET Core** - multiple refactorings to prepare for .NET Core migration - next release for sure. ObjectCache is rewritten, no longer uses MemoryCache object. 
+
+**Next release main focus - .NET Core.** 
+
 ##Version 1.9, Oct 6, 2016
 Many bug fixes, refactorings; WebClientLog - new log module 
 * *WebClientLogModule* - for logging all Web client calls (HttpClient). Essentially logs all calls to external APIs. WebApiClient class automatically logs all call into this log/table. The module is part of LoggingApp. 
