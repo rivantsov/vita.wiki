@@ -242,7 +242,9 @@ The project must references the following VITA's assemblies:
 * Vita
 * Vita.Modules (if you use standard modules like ErrorLog - like we do)
 For hosting the init code and global singleton let's create a static BooksStoreConfig.cs class: 
+
 ```c#
+
 using System;
 using System.Collections.Generic;
 using Vita.Entities;
@@ -264,6 +266,7 @@ namespace BookStore {
   }//class
 }
 ```
+
 > *Note: In VITA download package, for Books sample the host of entity app is a unit test project, and entity app singleton is in static property of Startup class.
 
 The Configure method accepts a single connection string parameter - we assume it comes from app config file. The method is supposed to be called from app-init method, like Application*Start in Global.asax file in ASP.NET app. We instantiate our app object, create MS SQL Driver for Vita, and create DbSettings object with proper parameters (we use mostly defaults here); finally we connect the app to the database. 
