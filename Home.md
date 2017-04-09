@@ -1,6 +1,6 @@
 ## Introductory and general information
 
-[VITA Framework Highlights](VITA Framework Highlights)
+[VITA Framework Highlights](VITA Framework Highlights) 
 
 [VITA Nuget Packages](VITA Nuget Packages)
 
