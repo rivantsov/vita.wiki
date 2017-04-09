@@ -4,7 +4,7 @@
 
 [VITA Nuget Packages](VITA-Nuget-Packages)
 
-[Exploring Source Code](ExploringSourceCode)
+[Exploring Source Code](Exploring-Source-Code)
 
 [Code changes history](Code-changes-history)
 
