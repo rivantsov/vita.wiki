@@ -6,7 +6,7 @@
 
 [Exploring Source Code](ExploringSourceCode)
 
-[Code changes history](Code changes history)
+[Code changes history](Code-changes-history)
 
 ## Developer documentation
 
