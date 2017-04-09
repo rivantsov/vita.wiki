@@ -11,12 +11,16 @@
 1. [Notes](#notes)
 
 <a name="intro"/> 
+
 ## Introduction
 
 This article provides a quick introduction to VITA Framework. We will outline the process of building a simple data-connected application - a simplified book catalog with books, publishers and authors. The sample we build in this guide is a simplified version of BookStore sample project included with VITA source code, so we do not provide it as a separate c# project.    
 [Full source code for this guide is listed here.](start-guide-source-code)
+
 <a name="create*project"/> 
+
 ## Creating a project
+
 We start by creating a project that will contain all our books catalog definitions and business logic. It will be UI- and DB- agnostic - not linked to any specific UI technology like ASP.NET or WinForms, and no association with a particular database server. 
 Open Visual Studio 2013 and create a new solution *BookStoreAll.sln*. Then create a new empty class library project *BookStore*. Remove the automatically created empty class. 
 Open Nuget package manager, search for Vita package online, download and install it into your project. This results in a new reference to Vita.dll assembly in 'packages' folder.  
