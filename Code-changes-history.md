@@ -1,6 +1,6 @@
 For changes before May 2016 check the document at [old location on codeplex](https://vita.codeplex.com/wikipage?title=update_history). 
 
-##Version 1.9.2, Feb 4, 2017
+## Version 1.9.2, Feb 4, 2017
 * The biggest new thing is the **Job Execution Module**. More information here: 
 <https://github.com/rivantsov/vita/blob/master/3.Modules/Vita.Modules/JobExecution/AboutJobEngine.txt>
 * **Upgraded data providers packages** to newest available versions. Except Postgres provider, could not make it work with the latest, upgraded to highest 'working' version. 
@@ -24,7 +24,7 @@ For changes before May 2016 check the document at [old location on codeplex](htt
 
 **Next release main focus - .NET Core.** 
 
-##Version 1.9, Oct 6, 2016
+## Version 1.9, Oct 6, 2016
 Many bug fixes, refactorings; WebClientLog - new log module 
 * *WebClientLogModule* - for logging all Web client calls (HttpClient). Essentially logs all calls to external APIs. WebApiClient class automatically logs all call into this log/table. The module is part of LoggingApp. 
 * *Bug fix: Views requiring Order-By clause* - fixed. 
@@ -35,7 +35,7 @@ Many bug fixes, refactorings; WebClientLog - new log module
 * *Refactoring for .NET Core* - removed dependency on System.Data.DataSet, .NET Core version does not have it.
  
 
-##Version 1.8.7.4, Aug 23 2016
+## Version 1.8.7.4, Aug 23 2016
 Patch release, mostly bug fixes and minor improvements
 * *MS SQL: XX_ArrayById procs fix* - added CAST expression to generated stored procs, those selecting by array of IDs. Previously was used in LINQ, but forgot to add this to auto-generated procedures
 * *MS SQL: added READ_COMMITTED_SNAPSHOT=ON* script to enable snapshot isolation; turns out this must be done too, to handle locks properly
