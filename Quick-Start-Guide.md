@@ -12,6 +12,7 @@
 
 <a name="intro"/> 
 ## Introduction
+
 This article provides a quick introduction to VITA Framework. We will outline the process of building a simple data-connected application - a simplified book catalog with books, publishers and authors. The sample we build in this guide is a simplified version of BookStore sample project included with VITA source code, so we do not provide it as a separate c# project.    
 [Full source code for this guide is listed here.](start-guide-source-code)
 <a name="create*project"/> 
