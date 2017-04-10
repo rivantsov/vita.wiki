@@ -352,7 +352,9 @@ Another nice feature of VITA LINQ engine - it is integrated with entity cache (d
 This completes our Quick Start Guide. For more examples, explore the Books sample app and its unit test projects. 
 
 <a name="notes"/> 
+
 # Notes
+
 **Primary keys - GUIDs vs Identity columns**
 We use GUIDs as surrogate primary keys in our sample application. The alternative is Identity columns. The Identity concept had been popular in database design in the past - the database server is a convenient point for generating unique values, but the trend in recent years had been to move away from it to GUIDs. Identity columns have problems when it comes to merging databases, replication, and when you need to generate a complex data structures remotely and submit it as a whole to the database. That is why we encourage to use GUIDs for primary keys. At the same time, VITA fully supports Identity columns (use Identity attribute on int or long property), to allow solutions running against pre-existing databases. More than that, VITA allows generating parent/child entity sets and submitting them in one batch - the newly generated identity values will be propagated from primary key to foreign key columns automatically.  
 Login and Logging modules coming with VITA fully support integer primary keys for custom User entity defined by an application. *UserInfo* object available as a property of *OperationContext* contains two fields: *UserId* (Guid user id), and *AltUserId* (Int64 user id). Both are set automatically on successful login from *ILogin* entity. 
