@@ -279,7 +279,8 @@ You must create an empty target database manually, before you start the applicat
 We are now ready to execute the database access operations - create publishers, books, authors, and execute CRUD and LINQ operations against the database.
 
 <a name="entity*ops"/> 
-# Entity operations - CRUD, LINQ
+
+## Entity operations - CRUD, LINQ
 We can now perform data access operations anywhere in our app code using a global singleton BookStoreConfig.App. The file where we perform the data access must have a few 'using' references: 
 ```c#
 using System;
