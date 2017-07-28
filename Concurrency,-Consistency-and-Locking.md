@@ -152,7 +152,7 @@ SQL Server does not provide special lock clauses for SELECT statements. Instead,
 *Serializable* hint has an old synonym *HoldLock*, which works the same. The attempt to run a lock test brings a surprise - a lot of errors reporting transaction deadlocks and one of the processes killed as a victim. It turns out, the correct method is the following. Instead of using *With(Serializable)* table hint for document read/lock, we should use a transaction with snapshot isolation level. Using this level requires a database level option(s) to be enabled, it is off by default: 
 ```SQL
   ALTER DATABASE VitaTest SET ALLOW_SNAPSHOT_ISOLATION ON;
-  ALTER DATABASE VitaTest SET READ_COMMITTED_SNAPSHOT OFF;
+  ALTER DATABASE VitaTest SET READ_COMMITTED_SNAPSHOT ON;
 ```
 
 Next, before setting the read lock we need to start a transaction which will define the lifetime of the lock. This transaction should be started with isolation level *Snapshot*. After that, when we load the document header we do not need to use any hints. With snapshot isolation the server will pin the time of transaction start, and will ensure that all the reads in the transaction will bring the data as they were at the beginning of the transaction - with isolation of concurrent updates. So we get a consistent data view without explicit locks.  
