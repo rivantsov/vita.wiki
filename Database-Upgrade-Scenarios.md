@@ -9,6 +9,7 @@
 1. [Using vdbtool to generate DDL scripts](#vdbtool)
 
 <a name="intro"/> 
+
 ### Introduction
 One very cool feature of VITA application framework is automatic database schema (model) update. You define your data model in c# code - and VITA takes care of creating/updating matching database objects - tables, keys, indexes, stored procedures. This is a great convenience for team development - database model 'travels' with .NET code, and local databases of individual developers are automatically brought to date as soon as they sync the code with central source code repository. 
 
@@ -19,6 +20,7 @@ Sometimes upgrading the database requires to run some data operations - initiali
 In this document we discuss how the automatic schema update process works, what options you can use to alter it, and how to use this facility in different environments. 
  
 <a name="howitworks"/> 
+
 ### How DB Upgrade works
 Assuming the automatic DB model update is enabled (more on this below), here is how it works. At application startup, VITA builds the database model as it 'should-be' according to your entity model in c# code. It then loads the database model as it is now in the database. Then VITA compares both models, and builds a list of SQL DDL scripts that should be applied to bring the database up-to-date with the entity model. Unlike other ORM frameworks, you do not need to build up/down migration scripts, VITA builds them automatically - as soon as the delta is detected, the database can be brought up-to-date with c# code. Also, if schema update fails for any reason, it might be restarted from any middle point - VITA will figure out the difference again and try to continue where it stopped previously. 
 
@@ -27,6 +29,7 @@ Automatic DB schema update capabilities are very useful for team development whe
 VITA defines a number of attributes that let you describe additional database artifacts like indexes, keys, exact data types. This information is not used by your .NET code directly, but is used exclusively to build proper database objects. This allows you to build a database schema that is realistically close to the database model that will be deployed in production, without the need for extra SQL scripts to setup these objects. 
 
 <a name="enable"/> 
+
 ### Enabling/Disabling the DB upgrade process
 As we already stated, the automatic DB update should be enabled only in certain environments (development). You enable/disable the facility by setting the *DbSettings.DbUpgradeMode* property that you use when connecting to the database. You set the property using a parameter in constructor: 
 
@@ -46,6 +49,7 @@ We recommend to turn the automatic update off for production databases (value *N
 The fact that VITA does not touch unknown tables is important for apps running against a sub-set of a bigger database used by another application. 
 
 <a name="dbinfo"/> 
+
 ### DbInfoModule and tables. 
 This module is part of Vita.Modules assembly, available in Vita.Modules nuget package. The modules defines entities/tables that store information about application version, instance type, and versions of containing modules. 
  
@@ -58,6 +62,7 @@ The other useful column in the DbInfo table is Version. It contains a copy of En
 This might be useful in protecting the shared (staging) environments - when somebody with older version of the app tries to connect to the shared database. In this case the application will detect the newer version of the database and will abort the start of the older app. 
 
 <a name="migrations"/> 
+
 ## Data Migrations
 Often upgrading the database requires executing some data operations - to init some values, insert initial records into a new table, or to adjust the existing data to new application version. VITA provides a convenient facility to do this - data migrations. Note that it's not the same as migrations in EF - it is not schema changes, but pure data edits on top of automatic schema upgrades. 
 
@@ -102,6 +107,7 @@ There is also *ServerType* property - you can alter script based on the server t
 Look at *TestSchemaUpdate* test method (in Basic unit test project) for an example of migrations definitions. Also Login module defines a migration action for version 1.1 of the module - it renames existing text templates for login-related emails to a new naming convention. 
 
 <a name="vdbtool"/> 
+
 ### Using vdbtool to generate DDL scripts
 The vdbtool command line utility is available in source distribution. It allows you to generate the DDL SQL scripts by comparing the current state of your entity app (in .NET assembly) and current (older) version of the database. The generated DDL scripts can be used during deployment to upgrade the production databases. 
 
