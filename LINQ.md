@@ -16,6 +16,7 @@
 
 
 <a name="intro"/> 
+
 ## Introduction
 
 VITA provides a full-featured LINQ engine, capable of working with different database servers, with extra features on top of standard LINQ querying capabilities: query cache, querying cached data, dynamic query building, update operations with LINQ, etc. 
@@ -23,6 +24,7 @@ VITA provides a full-featured LINQ engine, capable of working with different dat
 In this guide we will be using the data model from sample BookStore app found in VITA download. The sample project defines entities/tables like books, authors, publishers, users, book orders, reviews, etc., with appropriate relations between them. 
 
 <a name="basic"/> 
+
 ## Basic LINQ operations
 
 Any data operation in VITA starts with **opening of an entity session**: 
@@ -133,7 +135,8 @@ The first query returns latest published fiction book; the second query returns 
  **In all examples above the returned entities are attached to the entity session and tracked for changes, automatically, including the entities returned in auto-objects.*  
 
 
-<a name="joins"/> 
+<a name="joins"/>
+ 
 ## Joins
 
 Joins are in fact easy with VITA LINQ engine. Whenever you use a property that references an entity or entity list in a query (ex: book.Publisher, book.Authrs) - the LINQ engine creates a SQL with a JOIN. (There's an exception mentioned below). It does not matter where you use this property inside a query - in the output, WHERE clause, or in ORDER BY specification - the engine recognizes it needs to join to another table and injects a proper SQL code. 
@@ -225,6 +228,7 @@ The query will not have a join to the *Publisher* table. The translation engine 
 
 
 <a name="grouping"/> 
+
 ## Grouping and aggregates
 
 VITA LINQ engine supports grouping and aggregate functions, with some limitations. The following query groups books by category and returns triplets (Category, book count, max price):
@@ -281,6 +285,7 @@ The resulting SQL:
 
 
 <a name="operations"/> 
+
 ## Limitations and special cases in LINQ expressions
 
 You build LINQ queries using c# syntax. LINQ engine translates them into SQL equivalents. It is important to remember that this translation is not always possible, and even when it is, the semantics (meaning) of the SQL might be slightly different from original c# meaning. 
@@ -365,6 +370,7 @@ For all other database servers (SQL CE, MySql, SQLite) the handling of *list.Con
 
 
 <a name="debug"/> 
+
 ## Debugging queries - getting the generated SQL
 
 You can easily retrieve the SQL and parameter values for the last executed query: 
@@ -387,6 +393,7 @@ You can also get the log for all previous operations for an entity session, up t
 
 
 <a name="include"/> 
+
 ## Include facility - loading related entities
 
 Retrieving results using LINQ query is usually followed by some processing. It might be as simple as converting the result entities into 1-1 matching model objects to be returned over HTTP in the Web GET call. Or it might be iterating through entities, performing some calculations, and possibly modifying the entities. In any case, there is a big chance the code will touch some related entities (book -> book.Publisher) - which will cause automatic loading of the target entity(ies), and an extra query to the database. The result is what is commonly known as (N+1) queries problem - you run 1 query to select target entities, and then run N queries to retrieve related information, one per each returned entity. This results in unnecessary chatty db access, and inefficient use of database server.  
@@ -487,6 +494,7 @@ The *RemoveInclude* method matches the include expression first as objects (if y
 
 
 <a name="search"/> 
+
 ## Search: building queries dynamically
 
 UI search forms for searching information by multiple criteria is a common thing in modern applications, Web and desktop. Implementing such search would require building a dynamic LINQ expression with WHERE condition composed of multiple optional conditions. Conditions are added to the query if user filled out the corresponding criteria value in the input search form. VITA supports this scenario with out-of-the-box helper methods that make it really easy to build  queries on the fly. 
@@ -575,6 +583,7 @@ It is often convenient to use Search methods as universal lookups - not for sear
 
 
 <a name="updates"/> 
+
 ## Update operations with LINQ
 
 Normally LINQ is used for constructing queries that return data from the database using SELECT SQL statements. VITA provides a number of extensions that allow you to construct custom UPDATE, INSERT and DELETE statements against entities/tables using the familiar LINQ syntax. 
@@ -715,18 +724,21 @@ Rather than executing LINQ-based updates immediately, you can schedule them to b
 
 
 <a name="querycache"/> 
+
 ## Query parametetrization and caching 
 
 *(to be completed)*
 
 
 <a name="entitycache"/> 
+
 ## LINQ and entity cache 
 
 *(to be completed)*
 
 
 <a name="options"/> 
+
 ## Query options
 
 *(to be completed)*
@@ -734,12 +746,14 @@ Rather than executing LINQ-based updates immediately, you can schedule them to b
 
 
 <a name="dbviews"/> 
+
 ## Using LINQ to define DB Views
 
 *(to be completed)*
 
 
 <a name="searchapi"/> 
+
 ## Building Web API search methods
 
 Implementing search methods in RESTful APIs has some specifics, which we will touch in this section. VITA provides integration with ASP.NET Web API through SlimApi technology - a number of artifacts (attributes and base classes) that allow you to easily implement RESTful API controllers, with complete integration with VITA modules and facilities - logging, authentication, security, authorization, etc. 
