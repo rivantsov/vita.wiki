@@ -39,6 +39,7 @@ A few words about particular servers. MySql and Postgres offer a direct, 'standa
 
 
 <a name="api"/> 
+
 ### VITA locking API 
 
 The lock-related methods are implemented as extensions in a static class in *Vita.Entities.Locking* namespace. If you add a *using* clause for this namespace, you will see  extra overloads to core *IEntitySession* methods and a method to release locks: 
@@ -96,6 +97,7 @@ The following sample code shows a typical use of locking methods - for locked up
 ```
 
 <a name="connections"/> 
+
 ### Locks, transactions, connections and exceptions 
 
 The scope of the database lock (its lifetime) is the enclosing transaction. Any select statement is enclosed into an implicit transaction if there is no explicit transaction already. This means that a standalone select with lock would release the lock as soon as it completes. To make a lock last longer, we need to start an explicit transaction before we execute Select with lock. VITA does just that. 
@@ -121,6 +123,7 @@ In Web service projects VITA makes all this handling a bit easier for you. Any c
 So you do not need to worry too much about open connections in case of error - they will not live long, they will be closed by the framework automatically at the end of web call. 
 
 <a name="mysqlpostgres"/> 
+
 ### Implemenation SQL: MySql, Postgres
 
 Both MySql and Postgres directly implement special clauses for setting locks. VITA simply adds an appropriate clause to the SELECT-with-lock statement. The following samples show the clauses for both servers.
@@ -138,6 +141,7 @@ Use of these clauses results in exact behavior we are looking for. The heavy-hit
 
 
 <a name="mssql"/> 
+
 ### Implementation for MS SQL Server
 
 SQL Server does not provide special lock clauses for SELECT statements. Instead, you have table hints. On the surface, it appears there are hints just for the job - based on what you can derive from documentation: 
@@ -167,6 +171,7 @@ So the final arrangements for SQL Server are:
 We have one remaining problem - enabling snapshot isolation at database level. You can always do it manually, in production or test environment, but it would be nice to have a way to do it automatically on new databases - to handle databases on individual developers' machines. Data migrations provide a way to do it - you just tie a migration action to version 1.0.0.0 of your app/module. See an example in *TestLocking* test, and also in the BooksStore sample project - file *BooksModule_EnableSnapshot.cs*. 
 
 <a name="nolock"/> 
+
 ### NoLock option
 
 *This option has effects only in MS SQL Server*. 
@@ -179,6 +184,7 @@ However in most cases for statistical queries you do not need an absolute precis
 
 
 <a name="story"/> 
+
 ## Real-life story - concurrency troubles with a single user
 
 This is a story from my own experience. I always thought that you need locks when you have multiple users that can eventually try to edit the same document. It turned out that even with a single user there are cases when locks are the right solution. 
