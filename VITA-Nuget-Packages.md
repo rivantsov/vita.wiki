@@ -8,6 +8,6 @@ VITA binaries are distributed in several NuGet packages:
 
 All Vita packages have corresponding symbols package uploaded to symbolsource.org. These packages allow you to step into VITA source code when investigating a difficult issue. For this you need to add symbolsource site as source server in Visual Studio options: http://srv.symbolsource.org/pdb/Public .
 
-Detailed instructions are here: [http://www.symbolsource.org/Public/Home/VisualStudio].
+Detailed instructions are [here](http://www.symbolsource.org/Public/Home/VisualStudio).
 
 
