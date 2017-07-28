@@ -108,9 +108,8 @@ This facility is used in locking. Whenever you request a lock, a connection is o
 
 Note that this behavior - auto-commit on *SaveChanges* is slightly different from what you have with direct db connector operations. If you start a transaction through direct connector and then call *SaveChanges()*, the method does not introduce its own transaction, it recognizes there is already one on connection, and it does not commit it. It assumes that the code that started the transaction will commit it explicitly. For a transaction started by locking method, it is different. The transaction is marked with a flag *CommitOnSave*, so *SaveChanges()* call will commit it automatically. 
 
-**Exceptions** - What happens with lock transactions and connection if an exception is thrown? We all know that db connections should be closed and transactions ended explicitly after you done using them.  In case of an exception, you normally close the connection in the catch block. The read-with-lock operations in VITA do open connections and start transactions. 
+**Exceptions** - What happens with lock transactions and connection if an exception is thrown? We all know that db connections should be closed and transactions ended explicitly after you done using them.  In case of an exception, you normally close the connection in the catch block. The read-with-lock operations in VITA do open connections and start transactions - so lets explain what happens when exception is thrown. 
 
-The error scenario might depend on where exception happens. 
  **If an exception is thrown inside VITA's data access methods, a transaction is aborted automatically, always.**
 
 As for connection, it has an associated *lifetime* attribute, which essentially tells the engine what to do with it in case of exception. If the connection was started by lock statement, it will be closed. 
@@ -150,13 +149,7 @@ SQL Server does not provide special lock clauses for SELECT statements. Instead,
   SELECT * FROM "SomeTable" WITH(Serializable) WHERE "Id" = 123; -- shared read lock
 ```
 
-*Serializable* hint has an old synonym *HoldLock*, which works the same. The attempt to run a lock test brings a surprise - a lot of errors reporting transaction deadlocks and one of the processes killed as a victim. Not good. Trying to change/adjust hints did not bring anything, deadlocks and inconsistent loads. It appears SQL Server escalates the locks easily, and the only escalation level above row is table - so entire tables get locked (or attempted) resulting in deadlocks. Attempts to disable escalation on a table (by setting ESCALATION_LEVEL = DISABLED) did not help - still deadlocks.  
-
-One workaround was found - if we use exclusive update lock (*UpdLock* hint) both for updates and reads - everything is working fine. However this is not a good solution: in this case we lose parallel execution for reads, and this can hurt performance and throughput of the application.
-
-I had to turn to experts for advice, posted a question in TSQL forum, and this resulted in a quite long thread. We finally figured it out. 
-
-Instead of using *With(Serializable)* table hint for document read/lock, we should use a transaction with snapshot isolation level. Using this level requires a database level option(s) to be enabled, it is off by default: 
+*Serializable* hint has an old synonym *HoldLock*, which works the same. The attempt to run a lock test brings a surprise - a lot of errors reporting transaction deadlocks and one of the processes killed as a victim. It turns out, the correct method is the following. Instead of using *With(Serializable)* table hint for document read/lock, we should use a transaction with snapshot isolation level. Using this level requires a database level option(s) to be enabled, it is off by default: 
 ```SQL
   ALTER DATABASE VitaTest SET ALLOW_SNAPSHOT_ISOLATION ON;
   ALTER DATABASE VitaTest SET READ_COMMITTED_SNAPSHOT OFF;
@@ -172,7 +165,7 @@ We have one remaining problem - enabling snapshot isolation at database level. Y
 
 <a name="nolock"/> 
 
-### NoLock option
+### NoLock option (MS SQL only)
 
 *This option has effects only in MS SQL Server*. 
 
