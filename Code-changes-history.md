@@ -1,3 +1,22 @@
+## Version 2.0.0 - .NET Core, Sept 10, 2018
+The Framework moved to **.NET Standard 2.0**. Not all components and features are ported, see below for a list of these. The biggest change is abandoning use of stored procedures as a primary way to do CRUD operations. Everything is dynamic SQL now, batched in one multi-statement SQL in case of multiple updates. This switch required substantial rewrite of SQL-generating facilities - mainly to avoid multiple string concatenations and producing memory garbage. It is in fact a SQL templating engine.
+
+In the earlier version using batch mode was possible only with stored procedures; now it is possible with plain SQL - so you can use efficient batch ops even if you do not full control over the database and cannot create procs there. 
+
+Among extra benefits: 
+* INSERTs: Using special form of Insert statement with multiple records to insert. VITA automatically groups records by table/operation, and then merges multiple records to insert for one table into single INSERT. 
+* DELETEs: Deleting multiple records with single DELETE statement, using from 'WHERE Id IN (@id-list)' where Id-list is passed as parameter or as literal list. VITA also does this grouping automatically. 
+* UPDATEs: Updating only the columns that were actually changed, handled automatically.  
+
+Features/Components to be ported or re-implemented from version 1.9: 
+* Authorization Framework
+* Query cache 
+* Data cache - to be re-implemented
+* Query-with-Includes - pre-loading related records in queries, known as "N+1" queries problem
+* Logging modules and infrastructure
+* Other useful modules
+* Web-API stack integration  
+
 ## Version 1.9.3.1, July 24, 2017
 * Refactored **background execution** of jobs in JobExecutionModule - aligned with ASP.NET. Running long background tasks is tricky under ASP.NET: the engine makes a cleanup when Web request completes - it kills/aborts all spawned threads. So it should be run through a special method in HostingEnvironment class. Additional challenge is running unit tests (with self-hosting option) - the HostingEnvironment's method does not work, but cleanup behavior is still there. For this case I use a simple ugly hack - pass it to a timer event. Design: there is a new service IBackgroundTaskService - to run background task. By default it is trivial (Task.Run(...)); for Web environment it is replaced with a little more advanced implementation that uses either HostingEnvironment.QueueBackgroundWorkItem, or a simple timer redirection (for unit test self-host). This area and JobExecutionModule need more attention and refactoring - will do when moved to .NET Core.  
 
