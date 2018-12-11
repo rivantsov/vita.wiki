@@ -9,7 +9,7 @@ Ending semicolon in standalone SQLs - part of standard for decades, but still ca
 
 And many many other things... 
 
-Oracle type system is also something special. But one positive outcome is that VITA drivers type system (DB types handling) was completely redesigned. 
+Oracle type system is also something special. But one positive outcome is that VITA drivers type system (DB types handling) was completely redesigned - and finally cleaned up and is much much better now, I believe. 
 
 So Oracle is here, enjoy it. Now VITA supports all major database servers, so it's time to start writing modules and applications that do real stuff.   
 
