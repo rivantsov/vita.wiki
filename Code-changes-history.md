@@ -1,3 +1,19 @@
+## Version 2.1.0, Dec 9, 2018 - ORACLE Driver
+Oracle is now available in VITA. 
+
+Oh, where do I start... It took 3 months and probably costed me 10 years of my life. 
+
+**Dear Oracle, why everything has to be a problem?!** 
+
+Ending semicolon in standalone SQLs - part of standard for decades, but still causes error in Oracle... INFORMATION_SCHEMA views are not available. INSERT syntax for multiple rows is not available. 'Empty' database comes with hundreds of system tables and views, and it is really impossible to reliably separate these from your app tables. This has quite an impact on DB upgrade facilities, as you can imagine. There are no ints, only decimals, and no way to safely read the decimal - Oracle has larger decimal precision than .NET decimal, so reading DbReader value might blow up, and no remedy - people complaining for years...
+
+And many many other things... 
+
+Oracle type system is also something special. But one positive outcome is that VITA drivers type system (DB types handling) was completely redesigned. 
+
+So Oracle is here, enjoy it. Now VITA supports all major database servers, so it's time to start writing modules and applications that do real stuff.   
+
+
 ## Version 2.0.0 - .NET Core, Sept 10, 2018
 The Framework moved to **.NET Standard 2.0**. Not all components and features are ported, see below for a list of these. The biggest change is abandoning use of stored procedures as a primary way to do CRUD operations. Everything is dynamic SQL now, batched in one multi-statement SQL in case of multiple updates. This switch required substantial rewrite of SQL-generating facilities - mainly to avoid multiple string concatenations and producing memory garbage. It is in fact a SQL templating engine.
 
