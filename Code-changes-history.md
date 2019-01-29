@@ -1,3 +1,14 @@
+## Version 2.1.4, Jan 28, 2019 - SQL cache, support for Oracle schemas/users
+* **SQL cache** (former Query cache) - cache for compiled SQL statements, either LINQ or CRUD; now fully implemented. 
+One of the problems with SQL caching in the current version, compared to old QueryCache, is that CRUD operations now also use dynamically generated SQL. The UPDATE SQL statement updates only columns that were actually changed. It means that SQL cache might contain multiple update SQLs for a table, so the caching key must include the 'mask' representing columns being updated. This required introducing a number of bit masks as property of EntityRecord (data container). And a new BitMask class to support all this. As a result - some refactorings all over the place. The SqlFactory class  is a producer of SQL statements - either from SQL cache, reusing identical statement from the past, or building SQL and putting it into cache. 
+* **Oracle Schemas** - adding support to Oracle driver for 'schemas' (actually USERs in Oracle terms); it appears it is standard practice in Oracle databases to create 'users' that act as schemas and contain collections of tables, views etc. 
+* **Miscellaneous** fixes, improvements, refactorings
+
+Next - bringing back support for LINQ _Include_ functionality.    
+
+
+
+
 ## Version 2.1.0, Dec 9, 2018 - ORACLE Driver
 Oracle is now available in VITA. 
 
