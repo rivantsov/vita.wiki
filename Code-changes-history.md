@@ -1,3 +1,9 @@
+## Version 2.2.0, Feb 19, 2019 - Include facility for LINQ queries
+* **Include** - brought back the facility previously available in v1.9, to run Include queries after the main query to pre-load all related entities for the main query's results. See TestLinqInclude unit test in ExtendedTests project for examples. 
+* **Fixed LINQ Any() method support** - this was needed for CanDelete entity that check if an entity can be deleted (has no child records
+* **LINQ commands structure refactoring** - deep refactoring, main goal - optimization for performance, to avoid any extra work for repeated queries when SQL is already cached. And cleaning up of course.    
+* **Many-to-many lists fix** - now runs single JOIN query; this also works for Include queries
+
 ## Version 2.1.4, Jan 28, 2019 - SQL cache, support for Oracle schemas/users
 * **SQL cache** (former Query cache) - cache for compiled SQL statements, either LINQ or CRUD; now fully implemented. 
 One of the problems with SQL caching in the current version, compared to old QueryCache, is that CRUD operations now also use dynamically generated SQL. The UPDATE SQL statement updates only columns that were actually changed. It means that SQL cache might contain multiple update SQLs for a table, so the caching key must include the 'mask' representing columns being updated. This required introducing a number of bit masks as property of EntityRecord (data container). And a new BitMask class to support all this. As a result - some refactorings all over the place. The SqlFactory class  is a producer of SQL statements - either from SQL cache, reusing identical statement from the past, or building SQL and putting it into cache. 
