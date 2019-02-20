@@ -1,6 +1,6 @@
 ## Version 2.2.0, Feb 19, 2019 - Include facility for LINQ queries
 * **Include** - brought back the facility previously available in v1.9, to run Include queries after the main query to pre-load all related entities for the main query's results. See TestLinqInclude unit test in ExtendedTests project for examples. 
-* **Fixed LINQ Any() method support** - this was needed for CanDelete entity that check if an entity can be deleted (has no child records
+* **Fixed LINQ Any() method support** - this was needed for CanDeleteEntity method that check if an entity has any child records.
 * **LINQ commands structure refactoring** - deep refactoring, main goal - optimization for performance, to avoid any extra work for repeated queries when SQL is already cached. And cleaning up of course.    
 * **Many-to-many lists fix** - now runs single JOIN query; this also works for Include queries
 
