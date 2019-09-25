@@ -1,3 +1,13 @@
+## Version 2.3.2 (Patch), Sept 23, 2019 - Fix for incorrect SQL from chained Where expressions
+It was discovered that when LINQ expression contains several Where calls chained together, the resulting SQL might be incorrect due to lack of proper parenthesis. Fixed, the test TestBugFixes has a snippet to verify the fix. 
+
+## Version 2.3.1 (Patch), Aug 7, 2019 - Fix for complex batch update involving identity columns
+Patch, no functional changes
+
+## Version 2.3.0, April 8, 2019 - SQLite driver
+* **SQLite driver** switched to provider/package from SQLite team. Now it is actually double-targeted, you can switch to MS provider as well, see startup code in basic unit test project
+* A few fixes and enhancements, fixed several issues in db views
+
 ## Version 2.2.0, Feb 19, 2019 - Include facility for LINQ queries
 * **Include** - brought back the facility previously available in v1.9, to run Include queries after the main query to pre-load all related entities for the main query's results. See TestLinqInclude unit test in ExtendedTests project for examples. 
 * **Fixed LINQ Any() method support** - this was needed for CanDeleteEntity method that check if an entity has any child records.
