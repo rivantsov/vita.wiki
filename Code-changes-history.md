@@ -1,3 +1,6 @@
+## Version 2.5.0, Nov 11, 2019 - Support for Union, Except, Intersect operators
+Note: currently support is limited to simple sequences - no support for grouping/parenthesis of multiple different operations ( like sql1 UNION sql2 EXCEPT sql3), no precedence/grouping analysis.   
+
 ## Version 2.3.2 (Patch), Sept 23, 2019 - Fix for incorrect SQL from chained Where expressions
 It was discovered that when LINQ expression contains several Where calls chained together, the resulting SQL might be incorrect due to lack of proper parenthesis. Fixed, the test TestBugFixes has a snippet to verify the fix. 
 
