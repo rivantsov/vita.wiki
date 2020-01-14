@@ -1,3 +1,27 @@
+## Version 3.0.0-3.0.2, Jan 13, 2020 - ASP.NET-Core Web API integration, Logging to database
+* Solution moved to **Visual Studio 2019** and .NET Core 3.1 SDK. Read the *SourceCodeOverview.txt* for instructions of additonal setup you need to run the tests; you need to create *VitaBooksLogs* empty database and adjust connection string in WebTests project.
+
+* **Vita.Entities.Emit project is gone** - this separate project/assembly is removed, classes moved to the main Vita assembly which directly references the *Proxemity* package. No more need to set the *MyApp.EntityClassProvider* property at startup. I realized that this arrangement (separate assembly to handle dependency on Emit) - brings more trouble than it's worth.   
+
+* **Logging infrastructure** rebuild. Logging to database using *Vita.Modules.Logging* module and app. You can now direct logs to a dedicated database, see WebTests project for an example of setup. Logging to file - still available, just set the EntityApp.LogPath property. In the plans - logging to other destinations. The sources contain a draft of client for Azure LogAnalytics. 
+
+* **Vita.Web package** (re-introduced) - integration with ASP.NET-Core 3.1 Web stack. Provides *VitaWebMiddleware* - a middleware/interceptor for Http pipeline, see WebTests test project for example of setup. Other classes: *VitaJwtTokenHandler* - provides handling of authentication over HTTP using Jwt tokens; *BaseApiController* - base case for your API controllers, integrated with the middleware.  
+Major functionality provided by the middleware: 
+1. Intercepts the HTTP request, sets up an OperationContext and WebContext instances used by API controllers to access the data in the context of the currently logged-in user.
+1. Handles the *ClientFaultException* (soft error) from the controller/business logic and translates it into BadRequest returned to the client, with list of faults in the body. 
+1. Logs the request information to the log. Look at WebCallLog table in the VitaBooksLogs database after running the WebTests. For each request you can see complete information, including SQL log - all SQLs that had been fired when processing the request.
+
+**Note:** Although *Vita.Web* package and its classes can be used directly in your Web application, I recommend to look at them more like a sample and use its source code as a starting point for your own custom solution; most likely real-world cases would need far more customized solution. But it works AS-IS in most standard scenarios.    
+
+* **New Web API packages/projects** - API implementations and tests based on *Vita.Web*. Login module now exposes all its functionality over REST-ful API, implemented in *Vita.Modules.Login.Api* package. BookStore sample app has API implementation project that is tested (along with Login API) in the WebTests project.  
+
+* **WebTests test project**. The app starts a REST-ful service for the sample BookStore app, and hits the API endpoints. Shows how to handle login and authenticated users. Uses new separate *Arrest* package for REST client, available here: https://github.com/rivantsov/arrest
+
+* **Vita.Modules.Legacy package** - several entity modules brought back from old 1.9 solution (pre- .NET-core), for backward support of existing apps. The *LEGACY* token indicates that although the code is fully supported, no future development or enhancement is planned.
+
+   
+
+
 ## Version 2.5.0, Nov 11, 2019 - Support for Union, Except, Intersect operators
 Note: currently support is limited to simple sequences - no support for grouping/parenthesis of multiple different operations ( like sql1 UNION sql2 EXCEPT sql3), no precedence/grouping analysis.   
 
