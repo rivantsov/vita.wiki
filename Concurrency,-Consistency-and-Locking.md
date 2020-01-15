@@ -9,6 +9,7 @@
 
 
 <a name="overview"/> 
+
 ### Overview - preserving consistency with locks
 
 We store data documents in relational databases. A logical document in normalized database is split between several linked tables, so the information resides in different places. With concurrent access to the data comes the problem of consistency. Each update process supposed to leave the document in consistent state - with all internal constraints satisfied. But what about two or more concurrent updates? Running updates in transactions guarantees the consistency, but brings the risk of deadlocks. As for reads, we need to ensure that we do not catch the document in the middle of update by other process, so we end up with temporarily inconsistent snapshot.   
@@ -34,10 +35,11 @@ For an update lock, we need to obtain the lock at the 'first read', when we only
 
 For all database servers the lifetime of the lock is the enclosing transaction. In order to make lock last longer than a single statement, we have to enclose it in explicit transaction. For an update lock, the transaction is committed and the lock is released when we call *session.SaveChanges()* at the end of update operation - so update locks are released automatically to some extent. For a read lock, we must release the lock explicitly at the end of read operation. 
 
-A few words about particular servers. MySql and Postgres offer a direct, 'standard' implementation for both lock types with special *FOR ..._ clauses for SELECT statements. And everything works as expected. SQL Server is different and surprisingly presented quite a challenge in implementation. It does not offer *FOR* clauses; instead, you use table hints. Plus there several other options that all must be set properly to make locking work. We discuss SQL Server case in a separate section. 
+A few words about particular servers. MySql and Postgres offer a direct, 'standard' implementation for both lock types with special *FOR ..._ clauses for SELECT statements. And everything works as expected. SQL Server is different and surprisingly presented quite a challenge in implementation. It does not offer *FOR* clauses; instead, you use table hints. Plus there several other options that all must be set properly to make locking work. We discuss SQL Server case in a separate section. For more detailed analysis of locking in different servers and a sample demo application I will refer to an [article on CodeProject:](https://www.codeproject.com/Articles/1117051/Using-locks-to-manage-concurrent-access-to-compoun). 
 
 
 <a name="api"/> 
+
 ### VITA locking API 
 
 The lock-related methods are implemented as extensions in a static class in *Vita.Entities.Locking* namespace. If you add a *using* clause for this namespace, you will see  extra overloads to core *IEntitySession* methods and a method to release locks: 
@@ -94,8 +96,8 @@ The following sample code shows a typical use of locking methods - for locked up
   }
 ```
 
-
 <a name="connections"/> 
+
 ### Locks, transactions, connections and exceptions 
 
 The scope of the database lock (its lifetime) is the enclosing transaction. Any select statement is enclosed into an implicit transaction if there is no explicit transaction already. This means that a standalone select with lock would release the lock as soon as it completes. To make a lock last longer, we need to start an explicit transaction before we execute Select with lock. VITA does just that. 
@@ -106,9 +108,8 @@ This facility is used in locking. Whenever you request a lock, a connection is o
 
 Note that this behavior - auto-commit on *SaveChanges* is slightly different from what you have with direct db connector operations. If you start a transaction through direct connector and then call *SaveChanges()*, the method does not introduce its own transaction, it recognizes there is already one on connection, and it does not commit it. It assumes that the code that started the transaction will commit it explicitly. For a transaction started by locking method, it is different. The transaction is marked with a flag *CommitOnSave*, so *SaveChanges()* call will commit it automatically. 
 
-**Exceptions** - What happens with lock transactions and connection if an exception is thrown? We all know that db connections should be closed and transactions ended explicitly after you done using them.  In case of an exception, you normally close the connection in the catch block. The read-with-lock operations in VITA do open connections and start transactions. 
+**Exceptions** - What happens with lock transactions and connection if an exception is thrown? We all know that db connections should be closed and transactions ended explicitly after you done using them.  In case of an exception, you normally close the connection in the catch block. The read-with-lock operations in VITA do open connections and start transactions - so lets explain what happens when exception is thrown. 
 
-The error scenario might depend on where exception happens. 
  **If an exception is thrown inside VITA's data access methods, a transaction is aborted automatically, always.**
 
 As for connection, it has an associated *lifetime* attribute, which essentially tells the engine what to do with it in case of exception. If the connection was started by lock statement, it will be closed. 
@@ -121,10 +122,12 @@ In Web service projects VITA makes all this handling a bit easier for you. Any c
 So you do not need to worry too much about open connections in case of error - they will not live long, they will be closed by the framework automatically at the end of web call. 
 
 <a name="mysqlpostgres"/> 
+
 ### Implemenation SQL: MySql, Postgres
 
-Both MySql and Postgres directly implement special clauses for setting locks. VITA simply adds an appropriate clause to the SELECT-with-lock statement. The following samples show the clauses for both servers. 
-```c#
+Both MySql and Postgres directly implement special clauses for setting locks. VITA simply adds an appropriate clause to the SELECT-with-lock statement. The following samples show the clauses for both servers.
+ 
+```SQL
 -- MySql
   SELECT * FROM "SomeTable" WHERE "Id" = 123 FOR UPDATE;  
   SELECT * FROM "SomeTable" WHERE "Id" = 123 LOCK IN SHARE MODE;  
@@ -137,23 +140,19 @@ Use of these clauses results in exact behavior we are looking for. The heavy-hit
 
 
 <a name="mssql"/> 
+
 ### Implementation for MS SQL Server
 
 SQL Server does not provide special lock clauses for SELECT statements. Instead, you have table hints. On the surface, it appears there are hints just for the job - based on what you can derive from documentation: 
-```c#
+```SQL
   SELECT * FROM "SomeTable" WITH(UpdLock) WHERE "Id" = 123;  -- exclusive update lock
   SELECT * FROM "SomeTable" WITH(Serializable) WHERE "Id" = 123; -- shared read lock
 ```
 
-*Serializable* hint has an old synonym *HoldLock*, which works the same. The attempt to run a lock test brings a surprise - a lot of errors reporting transaction deadlocks and one of the processes killed as a victim. Not good. Trying to change/adjust hints did not bring anything, deadlocks and inconsistent loads. It appears SQL Server escalates the locks easily, and the only escalation level above row is table - so entire tables get locked (or attempted) resulting in deadlocks. Attempts to disable escalation on a table (by setting ESCALATION_LEVEL = DISABLED) did not help - still deadlocks.  
-
-One workaround was found - if we use exclusive update lock (*UpdLock* hint) both for updates and reads - everything is working fine. However this is not a good solution: in this case we lose parallel execution for reads, and this can hurt performance and throughput of the application.
-
-I had to turn to experts for advice, posted a question in TSQL forum, and this resulted in a quite long thread. We finally figured it out. 
-
-Instead of using *With(Serializable)* table hint for document read/lock, we should use a transaction with snapshot isolation level. Using this level requires a database level option to be enabled, it is off by default: 
-```c#
+*Serializable* hint has an old synonym *HoldLock*, which works the same. The attempt to run a lock test brings a surprise - a lot of errors reporting transaction deadlocks and one of the processes killed as a victim. It turns out, the correct method is the following. Instead of using *With(Serializable)* table hint for document read/lock, we should use a transaction with snapshot isolation level. Using this level requires a database level option(s) to be enabled, it is off by default: 
+```SQL
   ALTER DATABASE VitaTest SET ALLOW_SNAPSHOT_ISOLATION ON;
+  ALTER DATABASE VitaTest SET READ_COMMITTED_SNAPSHOT ON;
 ```
 
 Next, before setting the read lock we need to start a transaction which will define the lifetime of the lock. This transaction should be started with isolation level *Snapshot*. After that, when we load the document header we do not need to use any hints. With snapshot isolation the server will pin the time of transaction start, and will ensure that all the reads in the transaction will bring the data as they were at the beginning of the transaction - with isolation of concurrent updates. So we get a consistent data view without explicit locks.  
@@ -165,7 +164,8 @@ So the final arrangements for SQL Server are:
 We have one remaining problem - enabling snapshot isolation at database level. You can always do it manually, in production or test environment, but it would be nice to have a way to do it automatically on new databases - to handle databases on individual developers' machines. Data migrations provide a way to do it - you just tie a migration action to version 1.0.0.0 of your app/module. See an example in *TestLocking* test, and also in the BooksStore sample project - file *BooksModule_EnableSnapshot.cs*. 
 
 <a name="nolock"/> 
-### NoLock option
+
+### NoLock option (MS SQL only)
 
 *This option has effects only in MS SQL Server*. 
 
@@ -177,6 +177,7 @@ However in most cases for statistical queries you do not need an absolute precis
 
 
 <a name="story"/> 
+
 ## Real-life story - concurrency troubles with a single user
 
 This is a story from my own experience. I always thought that you need locks when you have multiple users that can eventually try to edit the same document. It turned out that even with a single user there are cases when locks are the right solution. 
