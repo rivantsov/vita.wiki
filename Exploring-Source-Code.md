@@ -32,11 +32,12 @@ The projects are grouped into the following folders:
       * Vita.Samples.BookStore - an online Book store, a class library containing data and business logic. 
          This assembly and app is used in Extended unit tests project.
       * Vita.Samples.BookStore.SampleData - sample data generator for the bookstore
-      * Vita.Samples.BookStore.Api - an ASP.NET Core project, defines API controllers implementing RESTful API for a 
+      * Vita.Samples.BookStore.Api - an ASP.NET Core project, defines API controllers implementing RESTful API for the 
         bookstore application
 
   5. Tools folder
-    * vdbtool - command line tool. Provides the following:
+  
+    * vdbtool - command line tool. 
         - generating entity definitions from the database objects (DB-first approach). 
         - generating DB update scripts by comparing entity definitions and target database. Scripts may be used to update production databases in manual mode.
      Several sample cfg files are included with the project. For MS Sample databases (AdventureWorks, Northwind) -
@@ -53,18 +54,10 @@ The projects are grouped into the following folders:
 ## Running the Test projects
 The best way to approach the VITA framework and understand what it offers is to explore the unit tests - run them, see the result data in the database and explore the test code. Unit tests include many code snippets illustrating various aspects of the framework - basic CRUD capabilities, LINQ engine, logging/diagnostic facilities, Web API integration.
  
-## Important - do it first 
-1. Before running the unit tests turn off the 'Break on CLR exceptions' setting in Visual Studio (clear all checkboxes). Use Debug/Exceptions dialog in main VS Menu. Tests and samples throw and handle exceptions, so stopping would disrupt normal test execution. 
-1. Create the following empty databases on local server and adjust the connection strings in appSettings.json files if necessary: **VitaTest**, **VitaBooks**, **VitaBooksLogs** (MS SQL only) . See more on test databases below. 
+Before running the unit tests you should create the test databases. You need to have the database servers installed locally or available on remote machines; adjust the connection strings in settings files. 
 
-Unit test projects can be run in 2 modes:
-
-1. As traditional unit tests through Test Explorer window in VS. By default the tests run for MS SQL Server 2012, you can change the default server type in settings.
-1. As a console application for all supported database servers - just select the project as 'Startup Project' and click the Run button in Visual Studio (F5).  
-You need to have the database servers installed locally or available on remote machines; adjust the connection strings in settings files. 
-
-Before running the unit tests you should create the test databases. 
 For MS SQL Server and Postgres, create the following empty databases: 
+
 * **VitaTest** 
 * **VitaBooks** 
 * **VitaBooksLogs** - this database is used by WebTests project which runs only for MS SQL Server, so create it only for this server.
@@ -72,6 +65,13 @@ For MS SQL Server and Postgres, create the following empty databases:
 For other servers:
 1. SQLite - tests automatically create empty database files
 1. Local MySql installation - MySql treats schema/database terms interchangeably, so you will see 'schemas' created by unit tests as databases in local server.
+
+**Disable break on CLR exceptions:** Before running the unit tests turn off the 'Break on CLR exceptions' setting in Visual Studio (clear all checkboxes). Use Debug/Exceptions dialog in main VS Menu. Tests and samples throw and handle exceptions, so stopping would disrupt normal test execution. 
+
+Unit test projects can be run in 2 modes:
+
+  * As traditional unit tests through Test Explorer window in VS. By default the tests run for MS SQL Server 2012, you can change the default server type in settings.
+  * As a console application for all supported database servers - just select the project as 'Startup Project' and click the Run button in Visual Studio (F5).  
 
 After running the tests open the Database browser tool of your choice (ex: MS SQL Management Studio, SMS) and browse the generated data in the database tables. All database objects are created automatically by unit tests, as part of the automatic schema upgrade. 
 
