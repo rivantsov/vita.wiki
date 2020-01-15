@@ -22,7 +22,6 @@
 
 [Concurrency, Consistency and Locking](Concurrency,-Consistency-and-Locking)
 
-[Authorization framework](vita-authorization-framework)
 
 
 
