@@ -2,7 +2,7 @@
 
 Download and unzip the download package. Start Visual Studio 2019 as an administrator and open the VitaCoreAll.sln solution. You will see a number of folders and projects in the Solution Explorer: 
 
-![VITA - Solution Explorer View](https://raw.githubusercontent.com/wiki/rivantsov/vita/vita_solution_explorer.png)
+![VITA - Solution Explorer View](https://raw.githubusercontent.com/wiki/rivantsov/vita/vita_solution_explorer.jpg)
 
 ::: *VITA projects in Solution Explorer*
 
