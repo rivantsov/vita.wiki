@@ -37,9 +37,9 @@ The projects are grouped into the following folders:
 
   5. Tools folder  
       * vdbtool - command line tool. 
-          generating entity definitions from the database objects (DB-first approach). 
-          generating DB update scripts by comparing entity definitions and target database. 
-          Scripts may be used to update production databases in manual mode.
+        Provides the following facilities: 
+          1. generating entity definitions from the database objects (DB-first approach). 
+          1. generating DB update scripts by comparing entity definitions and target database. Scripts may be used to update production databases in manual mode.
      Several sample cfg files are included with the project. For MS Sample databases (AdventureWorks, Northwind) -
 	   you can install these databases before you run the entity generator - you can download installation scripts
 	   from MS download site. 
