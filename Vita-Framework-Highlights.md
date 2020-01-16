@@ -187,8 +187,8 @@ You can use joins, group-by, order-by, Skip/Take clauses, list properties, creat
               select bk;
   var booksByJSharp = query.ToList(); 			
 ```
-You can access the SQL executed by the LINQ query using the *session.GetLastCommand()* method - it returns the IDbCommand instance with CommandText (SQL) and parameters of the last executed query. 
 
+You can access the SQL executed by the LINQ query using the *session.GetLastCommand()* method - it returns a *DbCommand* instance with CommandText (SQL) and parameters of the last executed query. 
 
 ### Final notes - features worth mentioning
 Entity session properly maintains **object identity** - for a given database row, there will be only one object instance representing it in client code if it is retrieved through the same entity session. No matter how you obtain an entity instance - through direct query, from other entity property, from LINQ query - the entity instance will be the same .NET object.
