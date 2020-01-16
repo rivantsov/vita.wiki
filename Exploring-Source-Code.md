@@ -5,7 +5,7 @@ Download and unzip the download package. Start Visual Studio 2019 as an administ
 
 ![VITA - Solution Explorer View](https://raw.githubusercontent.com/wiki/rivantsov/vita/vita_solution_explorer.JPG)
 
-::: *VITA Solution*
+::: *VitaCoreAll Solution*
 
 The number prefixes in folder and project names are used for explicit 'logical' ordering in Solution Explorer; these prefixes do not appear in assembly names or namespaces. The ordering is setup to match dependency/build order of the projects - top to bottom, so that the dependent items appear below items they depend on.   
 
@@ -45,10 +45,10 @@ The projects are grouped into the following folders:
 	   you can install these databases before you run the entity generator - you can download installation scripts
 	   from MS download site. 
 
-  6. UnitTest - a set of unit-test projects (for purists - these are more like integration tests) 
-    * Vita.Testing.BasicTests - a set of unit tests for basic VITA functionality. 
-    * Vita.Testing.ExtendedTests - advanced tests using BookStore sample model/database.
-    * Vita.Testing.WebTests - tests for RESTful API of bookstore application; uses Arrest nuget package as REST client 
+  6. UnitTests - a set of unit-test projects (for purists - these are more like integration tests) 
+      * Vita.Testing.BasicTests - a set of unit tests for basic VITA functionality. 
+      * Vita.Testing.ExtendedTests - advanced tests using BookStore sample model/database.
+      * Vita.Testing.WebTests - tests for RESTful API of bookstore application; uses Arrest nuget package as REST client 
         to hit API endpoints. 
   
   
