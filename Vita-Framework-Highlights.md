@@ -44,7 +44,7 @@ Entities can reference each other: *IBook.Publisher* references *IPublisher* ent
 The *IBook.Publisher* property represents foreign key relation between database tables - *Book* table has column *Publisher_Id* with foreign key constraint to *Publisher.Id* column. 
  
 ### EntityApp class, setup and initialization
-Once you have your entities defined, there is some boiler plate code to register them with the framework, create the app instance, attach a database driver and connect to the database. We skip it here, just give you an end result: you will have an EntityApp-derived object, say *BooksApp* ready for data operations. 
+Once you have your entities defined, there is some boiler plate code to register them with the framework, create the app instance, attach a database driver and connect to the database. We skip it here, just give you an end result: you will have an EntityApp-derived object (ex: *BooksApp*) ready for data operations. 
 
 ### Simple CRUD operations
 You start with opening a session - somewhat like an active connection to the database: 
@@ -59,7 +59,7 @@ Let's create a publisher and save it:
   session.SaveChange();   
 ```
 
-We can create more than one entity at once and save all: 
+Note: we do not assign *Id* column values - they are generated automatically due to the *Auto* attribute. We can create more than one entity at once and save all: 
  
 ```c#
   var pub2 = session.NewEntity<IPublisher>();
@@ -70,7 +70,7 @@ We can create more than one entity at once and save all:
   session.SaveChange();   
 ```
 
-We created 2 entities and established the between them - the new book is by the new publisher. When saving a bunch of entities, VITA automatically figures relations between them if any and orders update SQL statements appropriately. Multiple statements are wrapped into a transaction which is committed at the end. 
+We created two entities and established a relation between them - the new book is by the new publisher. When saving a bunch of entities, VITA automatically figures relations between them if any and orders update SQL statements appropriately. Multiple statements are wrapped into a transaction which is committed at the end. 
 
 You can retrieve entity by primary key or use LINQ to find by other properties: 
 
@@ -85,7 +85,7 @@ You can retrieve entity by primary key or use LINQ to find by other properties:
          .First(); 
 ```
 
-VITA implements full-featured LINQ engine allowing you to query database using pure c# expressions. LINQ->SQL translation is efficient - VITA maintains compiled query cache, so multiple calls with similar LINQ expression use cached SQL query avoiding cost of translation.  
+VITA implements full-featured LINQ engine allowing you to query database using pure c# expressions. LINQ->SQL translation is efficient - VITA maintains translated query cache, so multiple calls with similar LINQ expression use cached SQL query avoiding cost of translation.  
 
 Updating or deleting entities: 
 
