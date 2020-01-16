@@ -128,7 +128,7 @@ We can create a matching list property on another end of relation, in *IPublishe
 
 This is a pure in-memory property - there is no column under it in the database table. VITA understands what it means - this is publisher's books. The list is then handled automatically. This is an example of a one-to-many relationship and derived list properties. 
 
-Many-to-many relations and lists are supported as well. Lets see an example. Books have authors, but unlike publishers, a book may have many authors, or none at all (folk tale). Books to authors is many-to-many relation, and it is expressed using a link table:  
+Many-to-many relations and lists are supported as well. Lets see an example. Books have authors, but unlike publishers, a book may have many authors or none at all (folk tale). Books/authors is a many-to-many relation, and it is expressed using a link table:  
 
 ```c#
   [Entity]
@@ -150,7 +150,7 @@ Many-to-many relations and lists are supported as well. Lets see an example. Boo
   }
 ```
 
-The entity/table *IBookAuthor* is a link table in many-to-many relation. Notice composite primary key on this entity - this a standard practice for link tables. Now with these entities in place, we can define the following list properties on book and author: 
+The entity/table *IBookAuthor* is a link table in many-to-many relation. Notice the composite primary key on this entity - this is a standard practice for link tables. Now with these entities in place, we can define the following list properties on book and author: 
 
 ```c#
   // In IBook entity: 
@@ -188,7 +188,7 @@ You can use joins, group-by, order-by, Skip/Take clauses, list properties, creat
   var booksByJSharp = query.ToList(); 			
 ```
 
-You can access the SQL executed by the LINQ query using the *session.GetLastCommand()* method - it returns a *DbCommand* instance with CommandText (SQL) and parameters of the last executed query. 
+You can access the SQL executed by the LINQ query using the *session.GetLastCommand()* method - it returns a *DbCommand* instance with CommandText (SQL) and parameters of the actual executed SQL command. 
 
 ### Final notes - features worth mentioning
 Entity session properly maintains **object identity** - for a given database row, there will be only one object instance representing it in client code if it is retrieved through the same entity session. No matter how you obtain an entity instance - through direct query, from other entity property, from LINQ query - the entity instance will be the same .NET object.
