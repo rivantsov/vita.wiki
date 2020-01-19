@@ -6,7 +6,7 @@
 1. [Data model: Entities](#entities)
 1. [Entity App](#entityapp)
 1. [Connect and Run the App](#connect)
-1. [Entity operations - CRUD, Linq](#entity*ops)
+1. [Simple Read/Write Operations](#readwrite)
 1. [Notes](#notes)
 
 <a name="intro"/> 
@@ -24,9 +24,9 @@ The full source code for the final version of the demo application is available 
 
 ## Creating a Data Model
 
-Start Visual Studio (2019 or later) and create a new class library project; language c#, platform - .NET Standard 2.0; name it *BookStore*. Open Nuget package manager, find and install Vita nuget package. 
+Start Visual Studio (2019 or later) and create a new class library project; language c#, platform - .NET Standard 2.0; name it *BookStore*. Open Nuget package manager, find and install *Vita* nuget package. 
 
-Rename the automatically created class file to *Entities.cs*, add *using Vita.Entities;* at the top. Delete the empty class created by project wizard. We are ready to start defining entities.  
+Rename the automatically created class file to *Entities.cs*, add *using Vita.Entities;* at the top, delete the class created by wizard.  
 
 Entities, in ORM world, are models of database tables - their properties closely match the columns of corresponding tables. They also serve as containers for actual data when reading/writing data from/to database. 
 *VITA* is a bit different from other ORMs in regards to the choice of the basic entity concept. In other ORMs, entities are usually classes. Sometimes entity class must derive from some special base class to be recognized as an entity, sometimes entities are POCOs (Plain Old c# objects). In *VITA*, entities are interfaces. Plain old c# interfaces. 
@@ -72,6 +72,7 @@ Once we have a publisher, we can introduce a book entity:
     string Description { get; set; }
 
     int PageCount { get; set; }
+    
     decimal Price { get; set; }
 
     IPublisher Publisher { get; set; }
@@ -84,9 +85,10 @@ Once we have a publisher, we can introduce a book entity:
   }
 ```
 
-This entity is a bit more complex. We see the *Nullable* attribute on *Description* property - this indicates 'allow nulls' on the mapped column in the database. Strings are not nullable by default. Value types (int, DateTime) are mapped to non-nullable as well; to make it nullable in database, use nullable c# types like *int?*. We also have a property of enum type *BookCategory*. This property is mapped to the 'underlying' int type of the enum - *Int32* in this case.
+This entity is a bit more complex. The *Nullable* attribute indicates 'allow nulls' on the mapped column in the database. Strings are not nullable by default, and need either *Size* (max size for nvarchar column), or *Unlimited* to mark as 'nvarchar(max)'. 
+Value types (int, DateTime) are mapped to non-nullable columns; to make it nullable in database, use nullable c# types like *int?*. We also have a property of enum type *BookCategory*. This property is mapped to the 'underlying' int type of the enum - *Int32* in this case.
 
-Finally, we have *Publisher* property of type *IPublisher*. It is a reference to another entity, which will be translated into a column *Publisher_Id* and a foreign key constraint pointing to *IBook.Id*. At runtime, the property will return the corresponding publisher instance, loaded lazily on the first touch. 
+Finally, notice the *Publisher* property of type *IPublisher*. It is a reference to another entity, which will be translated into a column *Publisher_Id* and a foreign key constraint pointing to *IBook.Id*. At runtime, the property will return the corresponding publisher instance, loaded lazily on the first touch. 
 
 With these two entities we have a very simple data model. Let's now stop with the model and create the application and run it. 
 
@@ -173,7 +175,34 @@ Back in *SMS*, find the Tables node in the database, refresh and expand it. You 
 
 ![SMS tables](SMS_tables_v1.png) 
 
-We have tables created!
+We now have tables; as you see, column names and types are derived from the properties of corresponding entities. We can now try some data operations. 
+
+<a name="readwrite"/> 
+
+## Simple Read/Write Operations
+Let's create a book and a publisher, save them in the database, and read back. The first step is opening an entity session. Think of a session like an active connection to the database; it is responsible for all read/write operations, and tracking the entities that had been modified.  
+
+```c#
+    var session = _app.OpenSession();
+    
+    var pub = session.NewEntity<IPublisher>();
+    pub.Name = "MS Publishing";
+    var bk = session.NewEntity<IBook>();
+    bk.Title = "c# programming";
+    bk.Category = BookCategory.Programming;
+    bk.PageCount = 350;
+    bk.Price = 19.99m;
+    bk.Publisher = pub;
+    session.SaveChanges();
+    
+    //check book counts
+    var bkCount = session.EntitySet<IBook>().Count();
+    Console.WriteLine($"Done. Create publisher and a book. Book count in db: {bkCount} ");
+```
+
+The use dynamic LINQ statement to retrieve the book count at the end of the snippet. The *EntitySet<>()* method returns *IQueryable<>* which can be used to build LINQ expressions that will be translated in SQL and sent to the database. 
+Once we execute this code, we can go to *SMS* and verify that records are actually there.   
+
 
 ```c#
 
