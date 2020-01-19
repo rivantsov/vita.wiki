@@ -10,6 +10,8 @@
 1. [List properties: one-to-many](#one2many)
 1. [List properties: many-to-many](#many2many)
 1. [Database fine-tuning: indexes](#indexes)
+1. [Logging and diagnostics](#logging)
+1. [LINQ queries](#linq)
 1. [Notes](#notes)
 
 <a name="intro"/> 
@@ -147,7 +149,7 @@ namespace BookStore.Demo {
       try {
         Console.WriteLine("Initializing...");
         Init();
-        Console.WriteLine("Done. Connected sucessfully to the database, database tables created.");
+        Console.WriteLine("Done. Connected sucessfully, tables created.");
       } catch(Exception ex) {
         Console.WriteLine("Error!!!");
         Console.WriteLine(ex.ToString());
@@ -161,7 +163,8 @@ namespace BookStore.Demo {
     static void Init() {
       _app = new BooksEntityApp();
       var driver = new MsSqlDbDriver();
-      var dbSettings = new DbSettings(driver, MsSqlDbDriver.DefaultMsSqlDbOptions, ConnString);
+      var dbSettings = new DbSettings(driver, 
+           MsSqlDbDriver.DefaultMsSqlDbOptions, ConnString);
       _app.ConnectTo(dbSettings);
     }
 
@@ -248,11 +251,15 @@ You may ask: what if I have more than one property linking the child to parent? 
 ## List properties: many-to-many
 
 
+
+<a name="indexes"/> 
+
+## Database fine-tuning: indexes
+
+
 ```c#
 
 ```
 
-1. [List properties: one-to-many](#one2many)
-1. [List properties: many-to-many](#many2many)
 1. [Database fine-tuning: indexes](#indexes)
 
