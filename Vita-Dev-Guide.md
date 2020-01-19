@@ -1,4 +1,4 @@
-# VITA Quick Start Guide
+# VITA Developer Guide
 
 ### Contents 
 
@@ -7,6 +7,9 @@
 1. [Entity App](#entityapp)
 1. [Connect and Run the App](#connect)
 1. [Simple Read/Write Operations](#readwrite)
+1. [List properties: one-to-many](#one2many)
+1. [List properties: many-to-many](#many2many)
+1. [Database fine-tuning: indexes](#indexes)
 1. [Notes](#notes)
 
 <a name="intro"/> 
@@ -200,12 +203,56 @@ Let's create a book and a publisher, save them in the database, and read back. T
     Console.WriteLine($"Done. Create publisher and a book. Book count in db: {bkCount} ");
 ```
 
-The use dynamic LINQ statement to retrieve the book count at the end of the snippet. The *EntitySet<>()* method returns *IQueryable<>* which can be used to build LINQ expressions that will be translated in SQL and sent to the database. 
-Once we execute this code, we can go to *SMS* and verify that records are actually there.   
+Once we execute this code, we can go to *SMS* and verify that records are actually there. The code uses dynamic LINQ statement to retrieve the book count at the end of the snippet. The *EntitySet<>()* method returns *IQueryable<>* which can be used to build LINQ expressions that will be translated in SQL and sent to the database. We will see more complex LINQ queries later.
+
+
+<a name="one2many"/> 
+
+## List properties: one-to-many
+*VITA* provides support for lists of entities that result from foreign key relations. Let's look again at *IBook* entity and its *Publisher* property: 
+
+```c#
+  [Entity]
+  public interface IBook {
+    // ... ... other properties 
+
+    IPublisher Publisher { get; set; }
+  }
+```
+
+The property establishes a foreign key relation between *IBook* and *IPublisher* entities. On the publisher side, the relation results in a list of books related to each publisher - naturally, books by the publisher. 
+
+Now let's add the following property to *IPublisher* entity: 
+
+```c#
+    // in IPublisher
+    
+    [OrderBy("Title:desc")]
+    IList<IBook> Books { get; }
+```
+
+*VITA* understands automatically what this means - a list of books related to the publisher, ordered by *Title* (descending). The engine examines the target entity ( *IBook* ) and finds a property/column pointing back to 'this' entity. It then sets up all necessary machinery to handle it for you. 
+ 
+ At runtime, when the app reads this property for the first time on some publisher instance, the code behind would load the list and return it: 
+
+```c#
+    var pub = session.GetEntity<IPublisher>(pubId);
+    var pubBooks = pub.Books; // lazy load
+```
+The list is cached after first load, and on consequitive reads the already loaded list is returned. 
+
+You may ask: what if I have more than one property linking the child to parent? This scenario is supported - all you need to do is specify which back-link property to use with additional *EntityRef* attribute. 
+
+<a name="many2many"/> 
+
+## List properties: many-to-many
 
 
 ```c#
 
 ```
 
+1. [List properties: one-to-many](#one2many)
+1. [List properties: many-to-many](#many2many)
+1. [Database fine-tuning: indexes](#indexes)
 
