@@ -1,3 +1,6 @@
+
+# (edits are in progress on this document)
+
 # VITA Developer Guide
 
 ### Contents 
@@ -9,9 +12,15 @@
 1. [Simple Read/Write Operations](#readwrite)
 1. [List properties: one-to-many](#one2many)
 1. [List properties: many-to-many](#many2many)
-1. [Database fine-tuning: indexes](#indexes)
 1. [Logging and diagnostics](#logging)
 1. [LINQ queries](#linq)
+1. [LINQ Include() facility](#include)
+1. [Modifying data with LINQ](#linqupdate)
+1. [Search facility](#search)
+1. [Peek inside: batch updates](#batch)
+1. [Database fine-tuning: indexes](#indexes)
+1. [](#linq)
+
 1. [Notes](#notes)
 
 <a name="intro"/> 
