@@ -13,16 +13,17 @@
 1. [Useful extensions for creating entities](#ext)
 1. [List properties: one-to-many](#one2many)
 1. [List properties: many-to-many](#many2many)
-1. [Logging and diagnostics](#logging)
 1. [LINQ queries](#linq)
 1. [LINQ Include() facility](#include)
-1. [Modifying data with LINQ](#linqupdate)
 1. [Search facility](#search)
+1. [Modifying data with LINQ](#linqupdate)
 1. [Database fine-tuning: indexes and other details](#indexes)
 1. [Database views](#views)
+1. [Application structure and key concepts](#keyconcepts)
+1. [Composing applications from modules](#misc)
+1. [Logging and diagnostics](#logging)
 1. [Direct data access](#misc)
 1. [Other features and facilities](#misc)
-1. [Summary: main classes and objects](#summary)
 
 
 <a name="intro"/> 
@@ -242,7 +243,7 @@ Now we can create a publisher with one line:
   var pub = session.NewPublisher("MS Publishing");
 ```
 
-We can do exactly the same for *IBook* entity, but there is one more trick we can use. A book requires publisher, it is a required, not nullable property. It means, we can make the book creator method to be an extension of *IPublisher* interface, not *IEntitySession*. And we do not need to pass the session - we can retrieve it from the publisher.
+We can do exactly the same for *IBook* entity, but there is one more trick we can use. A book requires publisher, it is a required non-nullable property. Which means we can implement the book creator method as an extension of *IPublisher* interface, not *IEntitySession*. Even better - we do not need to pass the session, we can retrieve it from the publisher entity.
 Entity instances are tracked by the originating session, and any entity keeps an internal reference to the parent session. There is a helper method that will get the session from an entity. So here is the book creator method: 
    
 ```c#

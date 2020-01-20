@@ -1,27 +1,12 @@
-## Introductory and general information
-
-[VITA Framework Highlights](VITA-Framework-Highlights) 
-
-[VITA Nuget Packages](VITA-Nuget-Packages)
+## VITA ORM Documentation
 
 [Exploring Source Code](Exploring-Source-Code)
 
+[VITA Nuget Packages](VITA-Nuget-Packages)
+
 [Code changes history](Code-changes-history)
 
-## Developer documentation
-
-[Quick start guide](Quick-start-guide)
-
-[Database upgrade scenarios](Database-upgrade-scenarios)
-
-[DB-first scenario](DB-First-scenario)
-
-[Using VITA in existing project](Using-VITA-in-existing-project)
-
-[LINQ](linq)
-
-[Concurrency, Consistency and Locking](Concurrency,-Consistency-and-Locking)
-
+*The documentation is currently under development (Jan 20, 2020)*
 
 
 
