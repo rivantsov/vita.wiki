@@ -10,9 +10,9 @@
 1. [Entity App](#entityapp)
 1. [Connect and Run the App](#connect)
 1. [Simple Read/Write Operations](#readwrite)
+1. [Useful extensions for creating entities](#ext)
 1. [List properties: one-to-many](#one2many)
 1. [List properties: many-to-many](#many2many)
-1. [Useful extensions](#ext)
 1. [Logging and diagnostics](#logging)
 1. [LINQ queries](#linq)
 1. [LINQ Include() facility](#include)
@@ -219,6 +219,55 @@ Let's create a book and a publisher, save them in the database, and read back. T
 
 Once we execute this code, we can go to *SMS* and verify that records are actually there. The code uses dynamic LINQ statement to retrieve the book count at the end of the snippet. The *EntitySet<>()* method returns *IQueryable<>* which can be used to build LINQ expressions that will be translated in SQL and sent to the database. We will see more complex LINQ queries later.
 
+<a name="ext"/> 
+
+## Useful extensions for creating entities
+The code creating entities in the last snippet has one visual flaw - it takes a lot of lines, assigning each property. If we have to create the same entity in multiple places, that would be ugly. Plus, we might forget to assign something in one of the copies, and will not discover it until it fails at runtime. It would be nice to have a 'constructor' - a function that takes all properties of the new entity and fills it, possibly checking for valid values. 
+Unfortunately interfaces do not have constructors. But we can do a very close thing using extension methods. We can create an extension of the *IEntitySession* interface for the entities we define, for example:
+
+```c#
+  public static class BookExtensions {
+    public static IPublisher NewPublisher(this IEntitySession session, string name) {
+      var pub = session.NewEntity<IPublisher>();
+      pub.Name = name;
+      return pub; 
+    }
+  }
+
+```
+
+Now we can create a publisher with one line: 
+ 
+```c#
+  var pub = session.NewPublisher("MS Publishing");
+```
+
+We can do exactly the same for *IBook* entity, but there is one more trick we can use. A book requires publisher, it is a required, not nullable property. It means, we can make the book creator method to be an extension of *IPublisher* interface, not *IEntitySession*. And we do not need to pass the session - we can retrieve it from the publisher.
+Entity instances are tracked by the originating session, and any entity keeps an internal reference to the parent session. There is a helper method that will get the session from an entity. So here is the book creator method: 
+   
+```c#
+  public static IBook NewBook(this IPublisher publisher, string title, 
+         BookCategory category, int pageCount, 
+         decimal price, string description = null) {
+    var session = EntityHelper.GetSession(publisher);
+    var book = session.NewEntity<IBook>();
+    book.Title = title;
+    book.Category = category;
+    book.PageCount = pageCount;
+    book.Price = price;
+    book.Description = description;
+    book.Publisher = publisher; 
+    return book; 
+  }
+```
+Then we can create a book in one line: 
+
+```c#
+    var bk = pub.NewBook("c# programming", BookCategory.Programming, 350, 19.9m);
+```
+
+We recommend creating extensions like these for all entities you define. This will make your code much shorter and cleaner. 
+
 
 <a name="one2many"/> 
 
@@ -297,17 +346,17 @@ For many-to-many relation, we can expose the target list (authors) as a property
     IList<IBook> Books { get; }
 ```
 For many-to-many lists we have to explicitly specify the link entity using the *ManyToMany* attribute. 
-Now adding an author is simple: insert or get the author entity, and add it to the *book.Authors* list. *VITA* will take care of the link record: 
+Now adding an author is simple: insert or get the author entity, and add it to the *book.Authors* list. *VITA* will take care of the link record(s). Let's create two authors:  
 
 ```c#
-    var john = session.NewEntity<IAuthor>();
-    john.FirstName = "John";
-    john.LastName = "Sharp";
-    book.Authors.Add(john);
+    var john = session.NewAuthor("John", "Sharp");
+    var jack = session.NewAuthor("Jack", "Hacker");
+    bk.Authors.Add(john);
+    bk.Authors.Add(jack); 
     session.SaveChanges();
 ```
 
-If you want to 'break' the relation between a book and an author, you remove the author entity from the list. You can use a list on either side of the relation, but only one of them. 
+If you want to 'break' the relation between a book and an author, you remove the author entity from *book.Authors* list. You can use a list on either side of the relation, but only one of them. 
 When you read the *book.Author* property, the engine runs the join query to fill up the list: 
 
 ```SQL
@@ -317,7 +366,6 @@ FROM "books"."BookAuthor" ba$
 WHERE ba$."Book_Id" = @P0
 ORDER BY a$."LastName", a$."FirstName";
 ```
-
 
 <a name="indexes"/> 
 
