@@ -1,7 +1,7 @@
 
-**(THIS DOCUMENT IS CURRENTLY BEING EDITED AND EXTENDED)**
+**(THIS DOCUMENT IS CURRENTLY UNDER CONSTRUCTION)**
 
-# VITA Developer Guide
+# VITA Developer Guide - Step-by-Step
 
 ### Contents 
 
@@ -13,15 +13,10 @@
 1. [Useful extensions for creating entities](#ext)
 1. [List properties: one-to-many](#one2many)
 1. [List properties: many-to-many](#many2many)
-1. [LINQ queries](#linq)
-1. [LINQ Include() facility](#include)
-1. [Search facility](#search)
-1. [Modifying data with LINQ](#linqupdate)
-1. [Database fine-tuning: indexes and other details](#indexes)
-1. [Database views](#views)
-1. [Application structure and key concepts](#keyconcepts)
-1. [Composing applications from modules](#misc)
 1. [Logging and diagnostics](#logging)
+1. [Querying with LINQ](#linq)
+1. [Database indexes](#indexes)
+1. [Database views](#views)
 1. [Direct data access](#misc)
 1. [Other features and facilities](#misc)
 
@@ -30,7 +25,7 @@
 
 ## Introduction
 
-In this guide we will show how to create a simple data connected application with VITA [ORM](https://en.wikipedia.org/wiki/Object-relational_mapping) framework. We will follow the **code-first** path, when you start with the data model defined in c# code and an empty database. As you go, the database 'follows' the app - database tables and other objects are created and modified following the changes in c#-expressed model. **db-first** scenario is also supported.
+In this guide we will show how to create a simple data connected application with VITA [ORM](https://en.wikipedia.org/wiki/Object-relational_mapping) framework. We will follow the **code-first** approach, when you start with the data model defined in c# code and an empty database. As you go, the database 'follows' the app - database tables and other objects are created and modified following the changes in c#-expressed model. **db-first** scenario is also supported.
 
 We build a simple bookstore, with books, publishers, authors, etc. The extended version of this simple app is a sample Bookstore app in VITA source repo. We use MS SQL Server as a target database, but you can use any of the supported database servers with just minor adjustments.  
 
@@ -41,7 +36,7 @@ https://github.com/rivantsov/VitaGuideSample
 
 ## Creating a Data Model
 
-Start Visual Studio (2019 or later) and create a new class library project; language c#, platform - .NET Standard 2.0; name it *BookStore*. Open Nuget package manager, find and install *Vita* nuget package. 
+Start Visual Studio (2019 or later) and create a new class library projec:; language c#, platform .NET Standard 2.0; name it *BookStore*. Open Nuget package manager, find and install *Vita* nuget package. 
 
 Rename the automatically created class file to *Entities.cs*, add *using Vita.Entities;* at the top, delete the class created by wizard.  
 
@@ -135,7 +130,7 @@ The entities in *VITA* must be registered with a custom *EntityApp* -derived cla
 
 The *BooksEntityApp* constructor instantiates our Books module in the context of *EntityArea* named 'books'. *EntityArea* is a representation of database schema (ex: dbo). While the entity app represents the whole database, you create one or more schemas and place modules (all its entities/tables) into a particular schema. 
 
-> The areas/schemas is the first reason for the multi-level entity registration process. You group entities into modules, and then place modules into areas/schemas, which are contained by the entity app. 
+> The areas/schemas is the first reason for the multi-level entity registration process. You group entities into modules, and then place modules into areas/schemas, which are contained by the entity app. So entities/tables are already pre-grouped, and you can place the groups (modules) into different schemas.  
 > The other reason is to provide a mechanism for componentization. The entity module is essentially a **reusable component**. You can pack a number of entities and related code into an entity module, and then re-use across multiple applications. An example is *VITA*'s Login module - a complete implementation of login functionality, available as a library/nuget package.      
 
 <a name="connect"/> 
@@ -223,7 +218,7 @@ Once we execute this code, we can go to *SMS* and verify that records are actual
 <a name="ext"/> 
 
 ## Useful extensions for creating entities
-The code creating entities in the last snippet has one visual flaw - it takes a lot of lines, assigning each property. If we have to create the same entity in multiple places, that would be ugly. Plus, we might forget to assign something in one of the copies, and will not discover it until it fails at runtime. It would be nice to have a 'constructor' - a function that takes all properties of the new entity and fills it, possibly checking for valid values. 
+The code creating entities in the last snippet has one visual flaw - it takes a lot of lines. If we have to create the same entity in multiple places, that would be ugly. Plus, we might forget to assign something in one of the copies, and will not discover it until it fails at runtime. It would be nice to have a 'constructor' - a function that takes all properties of the new entity and fills it, possibly checking for valid values. 
 Unfortunately interfaces do not have constructors. But we can do a very close thing using extension methods. We can create an extension of the *IEntitySession* interface for the entities we define, for example:
 
 ```c#
@@ -348,7 +343,7 @@ For a many-to-many relation, we can expose the target list (authors) as a proper
     IList<IBook> Books { get; }
 ```
 For many-to-many lists we have to explicitly specify the link entity using the *ManyToMany* attribute. 
-Now adding an author is simple: insert or get the author entity, and add it to the *book.Authors* list. *VITA* will take care of the link record *IBookAuthor*. Let's create two authors and add them to the book:  
+Now adding an author is simple: insert or get the author entity, and add it to the *book.Authors* list. *VITA* will take care of the link record *IBookAuthor*. Let's create two authors and add them to the book (we use creator extension method):  
 
 ```c#
     var john = session.NewAuthor("John", "Sharp");
@@ -375,6 +370,30 @@ FROM "books"."BookAuthor" ba$
 WHERE ba$."Book_Id" = @P0
 ORDER BY a$."LastName", a$."FirstName";
 ```
+
+<a name="indexes"/> 
+## Logging and diagnostics
+Before we move on to LINQ and other advanced subjects, we need to address one important aspect - diagnostics and logging. For a complex system like an ORM, it is important to be able to see what's going on inside - like seeing the SQLs that were executed peforming data access operations in your code. 
+
+It is easy to make *VITA* write all its actions to file. Just assign *entityApp.LogPath* variable: either file name, or full file path: 
+
+```c#
+  bookEntityApp.LogPath = "booksLog.txt";
+```
+
+The resulting log will mostly contain SQL statements executed, with stats (time, # of records), and errors if any. If you want errors also go to a separate errors-only file, you can assign the *ErrorLogPath* property - this file will contain errors only, with verbose activity output. 
+
+If you need to see the last executed SQL in code (often helps in testing and debugging), you can use the following method: 
+
+```c#
+  var book = session.GetEntity<IBook>(bookId); 
+  IDbCommand cmd = session.GetLastCommand(); // will return DbCommand that was just executed
+```
+*cmd.CommandText* contains the SQL executed, and parameters collection has parameter values if any. When debugging the code and stopped on breakpoint you can always reach this last command by expanding the 'session' variable in Watch or Locals window in VS Debugger.
+
+Use these facilities to inspect SQLs and other data about operations under the hood, check timing of certain complex queries, etc. Even if *VITA* builds SQLs for you, and does it well in most cases, you need to check regularly what happens - just review to logs after execution, you may spot something that needs fixing. 
+
+You can also direct the logs to database. *Vita.Modules.Logging* provides this facility, and *WebTests* project in source repo demo-s this facility. The tests write the log of all REST calls coming to the server, with timing and stats, along with all SQL that were executed when processing the request.    
 
 <a name="indexes"/> 
 
