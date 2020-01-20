@@ -1,9 +1,9 @@
 ## Exploring the source code
-(updated: Jan 14, 2020)
+(updated: Jan 20, 2020)
 
-Download and unzip the download package. Start Visual Studio 2019 as an administrator and open the VitaCoreAll.sln solution. You will see a number of folders and projects in the Solution Explorer: 
+Download or clone locally the source code repo. Start Visual Studio 2019 as an administrator and open the VitaCoreAll.sln solution. You will see a number of folders and projects in the Solution Explorer: 
 
-![VITA - Solution Explorer View](https://raw.githubusercontent.com/wiki/rivantsov/vita/vita_solution_explorer.JPG)
+![VITA - Solution Explorer View](https://raw.githubusercontent.com/wiki/rivantsov/vita/vita_solution_explorer.png)
 
 ::: *VitaCoreAll Solution*
 
