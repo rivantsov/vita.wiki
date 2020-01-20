@@ -1,5 +1,5 @@
 
-# (edits are in progress on this document)
+**(THIS DOCUMENT IS CURRENTLY BEING EDITED AND EXTENDED)**
 
 # VITA Developer Guide
 
@@ -12,16 +12,18 @@
 1. [Simple Read/Write Operations](#readwrite)
 1. [List properties: one-to-many](#one2many)
 1. [List properties: many-to-many](#many2many)
+1. [Useful extensions](#ext)
 1. [Logging and diagnostics](#logging)
 1. [LINQ queries](#linq)
 1. [LINQ Include() facility](#include)
 1. [Modifying data with LINQ](#linqupdate)
 1. [Search facility](#search)
-1. [Peek inside: batch updates](#batch)
-1. [Database fine-tuning: indexes](#indexes)
-1. [](#linq)
+1. [Database fine-tuning: indexes and other details](#indexes)
+1. [Database views](#views)
+1. [Direct data access](#misc)
+1. [Other features and facilities](#misc)
+1. [Summary: main classes and objects](#summary)
 
-1. [Notes](#notes)
 
 <a name="intro"/> 
 
@@ -32,7 +34,7 @@ In this guide we will show how to create a simple data connected application wit
 We build a simple bookstore, with books, publishers, authors, etc. The extended version of this simple app is a sample Bookstore app in VITA source repo. We use MS SQL Server as a target database, but you can use any of the supported database servers with just minor adjustments.  
 
 The full source code for the final version of the demo application is available here: 
-[VITA Guide Demo App](https://github.com/rivantsov/VitaGuideSample)
+https://github.com/rivantsov/VitaGuideSample
 
 <a name="entities"/> 
 
@@ -110,7 +112,7 @@ With these two entities we have a very simple data model. Let's now stop with th
 
 ## Entity App
 
-The entities in *VITA* must be registered with an entity app - a class derived from the *EntityApp* class. But not directly.  Entities are first grouped into into an entity module (custom class derived from the *EntityModule*), then the module is placed into the entity app:
+The entities in *VITA* must be registered with a custom *EntityApp* -derived class, but not directly.  Entities are first grouped into into an entity module, and then the module is placed into the entity app:
 
 ```c#
   public class BooksEntityModule: EntityModule {
@@ -251,7 +253,7 @@ Now let's add the following property to *IPublisher* entity:
     var pub = session.GetEntity<IPublisher>(pubId);
     var pubBooks = pub.Books; // lazy load
 ```
-The list is cached after first load, and on consequitive reads the already loaded list is returned. 
+The loaded list is cached, so on consequitive reads the cached value is returned. 
 
 You may ask: what if I have more than one property linking the child to parent? This scenario is supported - all you need to do is specify which back-link property to use with additional *EntityRef* attribute. 
 
@@ -259,6 +261,62 @@ You may ask: what if I have more than one property linking the child to parent? 
 
 ## List properties: many-to-many
 
+In the previous section we introduced a property based on a one-to-many relation: one publisher - many books. *VITA* supports many-to-many relations as well. 
+Out simple bookstore model was missing one important aspect. Books usually have authors. Clearly it is the case for many-to-many: a book may have 0 or more authors, and an author may have authored multiple books. In the relational world this is usually modeled with additional link table. So we add the following two entities: 
+
+```c#
+  [Entity]
+  public interface IAuthor {
+    [PrimaryKey, Identity]
+    int Id { get; set; }
+
+    [Size(50)]
+    string FirstName { get; set; }
+
+    [Size(50)]
+    string LastName { get; set; }
+
+  }
+
+  [Entity, PrimaryKey("Book,Author")] 
+  public interface IBookAuthor {
+    IBook Book { get; set; }
+    IAuthor Author { get; set; }
+  }
+```
+
+Now, in order to add an author to a book, we need to insert the author record (if it does not exist), and then insert the link record. Loading authors for a book would require building a join. *VITA* provides direct support for this case, making it much easier to manage many-to-many relations. 
+For many-to-many relation, we can expose the target list (authors) as a property on the other entity (book). And the other way around, we add both: 
+
+```c#
+    // in IBook entity 
+    [ManyToMany(typeof(IBookAuthor)), OrderBy("LastName,FirstName")]
+    IList<IAuthor> Authors { get; }
+
+    [ManyToMany(typeof(IBookAuthor)), OrderBy("Title")]
+    IList<IBook> Books { get; }
+```
+For many-to-many lists we have to explicitly specify the link entity using the *ManyToMany* attribute. 
+Now adding an author is simple: insert or get the author entity, and add it to the *book.Authors* list. *VITA* will take care of the link record: 
+
+```c#
+    var john = session.NewEntity<IAuthor>();
+    john.FirstName = "John";
+    john.LastName = "Sharp";
+    book.Authors.Add(john);
+    session.SaveChanges();
+```
+
+If you want to 'break' the relation between a book and an author, you remove the author entity from the list. You can use a list on either side of the relation, but only one of them. 
+When you read the *book.Author* property, the engine runs the join query to fill up the list: 
+
+```SQL
+SELECT  ba$."Author_Id", ba$."Book_Id", a$."Id", a$."FirstName", a$."LastName"
+FROM "books"."BookAuthor" ba$
+     INNER JOIN "books"."Author" a$ ON a$."Id" = ba$."Author_Id"
+WHERE ba$."Book_Id" = @P0
+ORDER BY a$."LastName", a$."FirstName";
+```
 
 
 <a name="indexes"/> 
@@ -270,5 +328,7 @@ You may ask: what if I have more than one property linking the child to parent? 
 
 ```
 
-1. [Database fine-tuning: indexes](#indexes)
+<a name="misc"/> 
 
+## Miscellaneous
+Batch updates, locking, 
