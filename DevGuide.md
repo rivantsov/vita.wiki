@@ -336,7 +336,7 @@ Out simple bookstore model was missing one important aspect. Books usually have 
 ```
 
 Now, in order to add an author to a book, we need to insert the author record (if it does not exist), and then insert the link record. Loading authors for a book would require building a join. *VITA* provides direct support for this case, making it much easier to manage many-to-many relations. 
-For many-to-many relation, we can expose the target list (authors) as a property on the other entity (book). And the other way around, we add both: 
+For a many-to-many relation, we can expose the target list (authors) as a property on the other entity (book). And the other way around; we will add both: 
 
 ```c#
     // in IBook entity 
@@ -348,7 +348,7 @@ For many-to-many relation, we can expose the target list (authors) as a property
     IList<IBook> Books { get; }
 ```
 For many-to-many lists we have to explicitly specify the link entity using the *ManyToMany* attribute. 
-Now adding an author is simple: insert or get the author entity, and add it to the *book.Authors* list. *VITA* will take care of the link record(s). Let's create two authors:  
+Now adding an author is simple: insert or get the author entity, and add it to the *book.Authors* list. *VITA* will take care of the link record *IBookAuthor*. Let's create two authors and add them to the book:  
 
 ```c#
     var john = session.NewAuthor("John", "Sharp");
@@ -360,13 +360,13 @@ Now adding an author is simple: insert or get the author entity, and add it to t
 
 If you want to 'break' the relation between a book and an author, you remove the author entity from *book.Authors* list. You can use a list on either side of the relation, but only one of them. 
 
-Now when you read the *book.Author* property like this:
+Now when you read the *book.Authors* property ...
 
 ```c#
   var bkAuthors = bk.Authors;
 ```
 
- {-} *VITA* engine automatically runs the join query to fill up the list: 
+ ... *VITA* engine automatically runs the join query to fill up the list, something like: 
 
 ```SQL
 SELECT  ba$."Author_Id", ba$."Book_Id", a$."Id", a$."FirstName", a$."LastName"

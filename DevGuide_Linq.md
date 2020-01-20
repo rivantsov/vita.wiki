@@ -1,0 +1,3 @@
+**(THIS DOCUMENT IS CURRENTLY UNDER CONSTRUCTION)**
+
+# VITA Developer Guide - LINQ Operations
