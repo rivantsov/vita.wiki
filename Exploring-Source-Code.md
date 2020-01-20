@@ -12,43 +12,42 @@ Download or clone locally the source code repo. Start Visual Studio 2019 as an a
 The projects are grouped into the following folders:
 
   1. Framework - core components of VITA. Includes the projects:
-     * Vita - core assembly/package, entity CRUD operations
-     * Vita.Web - assymbly/package implementing integration with WebApi/Asp.NET-core.
-     * Vita.Tools - tools library, used by tools/tests internally, not published as nuget package
+     * *Vita* - core assembly/package, entity CRUD operations
+     * *Vita.Web* - integration with WebApi/Asp.NET-core.
+     * *Vita.Tools* - tools library, used by tools/tests internally, not published as nuget package
 
   2. Drivers - contains database drivers (providers) for different database servers. The following servers are supported: 
      MS SQL Server, MySql, Postgres, Oracle, SQLite. Each driver is published as a separate nuget package. 
   
   3. Modules - blocks of reusable functionality (entites, logic, API) that can be embedded into applications
-     * Vita.Modules.Login - implements standard Login functionality.
-     * Vita.Modules.Login.Api - WebApi project implementing REST API for login functionality.
-     * Vita.Modules.Logging - assembly/package implementing logging to db functionality. Logging to db is demo-ed 
+     * *Vita.Modules.Login* - implements Login functionality for apps that want to keep user login information in local database.
+     * *Vita.Modules.Login.Api* - WebApi project implementing REST API for login package.
+     * *Vita.Modules.Logging* - assembly/package implementing logging to db functionality. Logging to db is demo-ed 
        in WebTests project. 
-     * Vita.Modules.Legacy - a number of legacy entity modules (EncryptedData, Party, etc). These packages are provided 
-       for backward compatibility and support of existing applications; the package, while maintained currently,
-       will not be in active development. 
+     * *Vita.Modules.Legacy* - a number of legacy entity modules (EncryptedData, Party, etc). 
+       These packages are provided for backward compatibility and support of existing applications; the package, while maintained currently, will not be in active development. 
 
   4. Samples - contains a sample application: 
-     * Vita.Samples.BookStore - an online Book store, a class library containing data and business logic. 
+     * *Vita.Samples.BookStore* - an online Book store, a class library containing data and business logic. 
          This assembly and app is used in Extended unit tests project.
-     * Vita.Samples.BookStore.SampleData - sample data generator for the bookstore
-     * Vita.Samples.BookStore.Api - an ASP.NET Core project, defines API controllers implementing RESTful API for the 
+     * *Vita.Samples.BookStore.SampleData* - sample data generator for the bookstore
+     * *Vita.Samples.BookStore.Api* - an ASP.NET Core project, defines API controllers implementing RESTful API for the 
         bookstore application
 
   5. Tools folder  
-     * vdbtool - command line tool. 
+     * *vdbtool* - command line tool. 
         Provides the following facilities: 
-        1. generating entity definitions from the database objects (DB-first approach). 
-        1. generating DB update scripts by comparing entity definitions and target database. Scripts may be used to update production databases in manual mode.
+       * generating entity definitions from the database objects (DB-first approach). 
+       * generating DB update scripts by comparing entity definitions and target database. Scripts may be used to update production databases in manual mode.
      
      Several sample cfg files are included with the project. For MS Sample databases (AdventureWorks, Northwind) -
 	   you can install these databases before you run the entity generator - you can download installation scripts
 	   from MS download site. 
 
   6. UnitTests - a set of unit-test projects (for purists - these are more like integration tests) 
-     * Vita.Testing.BasicTests - a set of unit tests for basic VITA functionality. 
-     * Vita.Testing.ExtendedTests - advanced tests using BookStore sample model/database.
-     * Vita.Testing.WebTests - tests for RESTful API of bookstore application; uses Arrest nuget package as REST client 
+     * *Vita.Testing.BasicTests* - a set of unit tests for basic VITA functionality. 
+     * *Vita.Testing.ExtendedTests* - advanced tests using BookStore sample model/database.
+     * *Vita.Testing.WebTests* - tests for RESTful API of bookstore application; uses Arrest nuget package as REST client 
         to hit API endpoints. 
   
   
@@ -59,22 +58,21 @@ Before running the unit tests you should create the test databases. You need to 
 
 For MS SQL Server and Postgres, create the following empty databases: 
 
-* **VitaTest** 
-* **VitaBooks** 
-* **VitaBooksLogs** - this database is used by WebTests project which runs only for MS SQL Server, so create it only for this server.
+1. *VitaTest* 
+1. *VitaBooks* 
+1. *VitaBooksLogs* - this database is used by WebTests project which runs only for MS SQL Server, so create it only for this server.
 
 For other servers:
 * SQLite - tests automatically create empty database files
-* Local MySql installation - MySql treats schema/database terms interchangeably, so you will see 'schemas' created by unit tests as databases in local server.
+* MySql - MySql treats schema/database terms interchangeably, so you will see 'schemas' created by unit tests as databases in local server.
 
 **Disable break on CLR exceptions:** 
-
 Before running the unit tests turn off the 'Break on CLR exceptions' setting in Visual Studio (clear all checkboxes). Use Debug/Exceptions dialog in main VS Menu. Tests and samples throw and handle exceptions, so stopping would disrupt normal test execution. 
 
 Unit test projects can be run in 2 modes:
 
-  * As regular unit tests in the *Test Explorer* in Visual Studio. By default the tests run for MS SQL Server; you can change the default server type in the settings file.
-  * As a console application for all supported database servers - just select the project as 'Startup Project' and run it from Visual Studio (F5).   
+* As regular unit tests in the *Test Explorer* in Visual Studio. By default the tests run for MS SQL Server; you can change the default server type in the settings file.
+* As a console application for all supported database servers - just select the project as 'Startup Project' and run it from Visual Studio (F5).   
 
 After running the tests open the database browser tool of your choice (ex: MS SQL Management Studio, SMS) and browse the generated data in the database tables. All database objects are created automatically by unit tests, as part of the automatic schema upgrade. 
 
