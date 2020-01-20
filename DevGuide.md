@@ -393,7 +393,7 @@ If you need to see the last executed SQL in code (often helps in testing and deb
 
 Use these facilities to inspect SQLs and other data about operations under the hood, check timing of certain complex queries, etc. Even if *VITA* builds SQLs for you, and does it well in most cases, you need to check regularly what happens - just review to logs after execution, you may spot something that needs fixing. 
 
-You can also direct the logs to database. *Vita.Modules.Logging* provides this facility, and *WebTests* project in source repo demo-s this facility. The tests write the log of all REST calls coming to the server, with timing and stats, along with all SQL that were executed when processing the request.    
+You can also direct the logs to database. *Vita.Modules.Logging* package provides this facility, and *WebTests* project in source repo demo-s it. The tests write the log of all REST calls coming to the server, with timing and stats, along with all SQL that were executed when processing the request.    
 
 <a name="indexes"/> 
 
