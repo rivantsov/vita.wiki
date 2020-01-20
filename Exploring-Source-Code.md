@@ -56,7 +56,7 @@ The best way to approach the VITA framework and understand what it offers is to 
  
 Before running the unit tests you should create the test databases. You need to have the database servers installed locally or available on remote machines; adjust the connection strings in settings files. 
 
-For MS SQL Server and Postgres, create the following empty databases: 
+For MS SQL Server, Postgres, Oracle - create the following empty databases: 
 
 1. *VitaTest* 
 1. *VitaBooks* 
@@ -72,7 +72,7 @@ Before running the unit tests turn off the 'Break on CLR exceptions' setting in 
 Unit test projects can be run in 2 modes:
 
 * As regular unit tests in the *Test Explorer* in Visual Studio. By default the tests run for MS SQL Server; you can change the default server type in the settings file.
-* As a console application for all supported database servers - just select the project as 'Startup Project' and run it from Visual Studio (F5).   
+* As a console application for all supported database servers - just select the project as 'Startup Project' and run it from Visual Studio (F5). Check the appSettings.json file for the list of servers to run against, make sure you have specific servers available. Check the connection strings.   
 
 After running the tests open the database browser tool of your choice (ex: MS SQL Management Studio, SMS) and browse the generated data in the database tables. All database objects are created automatically by unit tests, as part of the automatic schema upgrade. 
 
