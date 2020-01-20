@@ -343,6 +343,7 @@ For many-to-many relation, we can expose the target list (authors) as a property
     [ManyToMany(typeof(IBookAuthor)), OrderBy("LastName,FirstName")]
     IList<IAuthor> Authors { get; }
 
+    // in IPublisher entity 
     [ManyToMany(typeof(IBookAuthor)), OrderBy("Title")]
     IList<IBook> Books { get; }
 ```
@@ -358,7 +359,14 @@ Now adding an author is simple: insert or get the author entity, and add it to t
 ```
 
 If you want to 'break' the relation between a book and an author, you remove the author entity from *book.Authors* list. You can use a list on either side of the relation, but only one of them. 
-When you read the *book.Author* property, the engine runs the join query to fill up the list: 
+
+Now when you read the *book.Author* property like this:
+
+```c#
+  var bkAuthors = bk.Authors;
+```
+
+ {-} *VITA* engine automatically runs the join query to fill up the list: 
 
 ```SQL
 SELECT  ba$."Author_Id", ba$."Book_Id", a$."Id", a$."FirstName", a$."LastName"
