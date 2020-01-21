@@ -5,20 +5,20 @@
 
 ### Contents 
 
-1. [Introduction](#intro)
-1. [Data model: Entities](#entities)
-1. [Entity App](#entityapp)
-1. [Connect and Run the App](#connect)
-1. [Simple Read/Write Operations](#readwrite)
-1. [Useful extensions for creating entities](#ext)
-1. [List properties: one-to-many](#one2many)
-1. [List properties: many-to-many](#many2many)
-1. [Logging and diagnostics](#logging)
-1. [Querying with LINQ](#linq)
-1. [Database views](#views)
-1. [Database indexes](#indexes)
-1. [Direct data access](#misc)
-1. [Other features and facilities](#misc)
+[Introduction](#intro)
+
+[Data model: Entities](#entities)
+
+[Entity App](#entityapp)
+[Connect and Run the App](#connect)
+[Simple Read/Write Operations](#readwrite)
+[Useful extensions for creating entities](#ext)
+[List properties: one-to-many](#one2many)
+[List properties: many-to-many](#many2many)
+[Logging and diagnostics](#logging)
+[Querying with LINQ](#linq)
+[Database indexes](#indexes)
+[Conclusion](#conc)
 
 
 <a name="intro"/> 
@@ -403,14 +403,14 @@ You can also direct the logs to a database. *Vita.Modules.Logging* package provi
 
 
 
-
-<a name="views"/> 
-
-## Database views
-
 <a name="indexes"/> 
 
 ## Database indexes
+
+
+<a name="conc"/> 
+
+## Conclusion
 
 
 ```c#
@@ -419,5 +419,3 @@ You can also direct the logs to a database. *Vita.Modules.Logging* package provi
 
 
 
-1. [Direct data access](#misc)
-Batch updates, locking, 
