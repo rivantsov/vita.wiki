@@ -1,6 +1,3 @@
-
-**(THIS DOCUMENT IS CURRENTLY UNDER CONSTRUCTION)**
-
 # VITA Developer Guide - Step-by-Step
 
 ### Contents 
