@@ -1,5 +1,7 @@
 ## VITA ORM Documentation
 
+[VITA ORM Highlights](Vita_Hili)
+
 [Exploring Source Code](Exploring-Source-Code)
 
 [VITA Nuget Packages](VITA-Nuget-Packages)

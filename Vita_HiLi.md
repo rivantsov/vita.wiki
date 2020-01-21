@@ -20,7 +20,7 @@ All database updates with more than one SQL command are executed in **transactio
 ## Full Support for One-to-Many and Many-to-Many relations
 Both types of relations are supported through list-type properties on entities providing direct access to associated lists.
  
-## Identity or GUID Primary Keys
+## Full Support for Identity columns or Auto-generated GUIDs
 *VITA* supports GUID or identity primary keys. Generated identity values are returned from the database and automatically put into the entity properties.   
  
 ## Full LINQ support
@@ -35,7 +35,7 @@ LINQ engine allows you create multi-row database commands (update/insert/delete 
 ## Batched Updates and Multi-Row Inserts
 Multiple record updates (inserts, deletes) are batched into a single batch statement enclosed in begin/commit trans, and executed in a single roundtrip to database. Identity values are returned as well in SQL parameters back to the orininating entities. 
 
-## Support for user identity
+## Tracking for user identity
 *VITA* allows you to maintain and track current user's identity throughout data operations. 
 
 ## Integration with ASP.NET-Core 
@@ -45,9 +45,9 @@ A nuget package with a custom middleware is provided.
 You can easily send detailed logs with executed SQLs to a file or database table.  
 
 ## Smart Entities Tracking
-Loaded but not modified entities are tracked inside session using weak references, which is dropped/removed when entity is garbage-collected. So no overflow when reading 100K entities in a loop (unlike Hibernate)
+Loaded but not modified entities are tracked inside the session using weak references, which is dropped/removed when entity is garbage-collected. So no overflow when reading 100K entities in a loop (unlike Hibernate)
 
-##Multi-tenant support
+## Multi-tenant support
 Support for connecting to multiple databases from a single app, one DB per tenant, and automatically directing the data actions to the proper user's tenant database. 
 
 
