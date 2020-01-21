@@ -440,7 +440,8 @@ WHERE ba$."Book_Id" = b0$."Id" AND a0$."FirstName" = 'John');
 As you see, the engine adds a join to publisher to return its name, and a sub-query for authors and link tables. We did not have to use join syntax to produce this query. 
 
 This was a quick overview of LINQ functionality in *VITA*. See more in a separate document [Developer guide: LINQ](devguide_linq).
-One really useful feature - you can create not only SELECTs, but also insert/update/delete commands using LINQ expressions.  
+One really useful feature - you can create not only SELECTs, but also insert/update/delete statements using LINQ expressions. So for example, you can make a LINQ-based command to change price of some books based on some criteria. 
+
 
 <a name="indexes"/> 
 
