@@ -337,11 +337,11 @@ For many-to-many lists we have to explicitly specify the link entity using the *
 Now adding an author is simple: insert or get the author entity, and add it to the *book.Authors* list. *VITA* will take care of the link record *IBookAuthor*. Let's create two authors and add them to the book (we use creator extension method):  
 
 ```c#
-    var john = session.NewAuthor("John", "Sharp");
-    var jack = session.NewAuthor("Jack", "Hacker");
-    bk.Authors.Add(john);
-    bk.Authors.Add(jack); 
-    session.SaveChanges();
+  var john = session.NewAuthor("John", "Sharp");
+  var jack = session.NewAuthor("Jack", "Hacker");
+  bk.Authors.Add(john);
+  bk.Authors.Add(jack); 
+  session.SaveChanges();
 ```
 
 If you want to 'break' the relation between a book and an author, you remove the author entity from *book.Authors* list. You can use a list on either side of the relation, but only one of them. 
@@ -352,7 +352,7 @@ Now when you read the *book.Authors* property ...
   var bkAuthors = bk.Authors;
 ```
 
- ... *VITA* engine automatically runs the join query to fill up the list, something like: 
+  ... *VITA* engine automatically runs the join query to fill up the list, something like: 
 
 ```SQL
 SELECT  ba$."Author_Id", ba$."Book_Id", a$."Id", a$."FirstName", a$."LastName"
@@ -446,16 +446,47 @@ One really useful feature - you can create not only SELECTs, but also insert/upd
 <a name="indexes"/> 
 
 ## Database indexes
+When we first executed our demo app, VITA created all database objects - tables, primary and foreign keys. But one thing is still missing - indexes. We do not need extra SQL scripts for this - VITA can handle this.
+ 
+> In general, many of the aspects of database schema can be maintained by *VITA*, making your development process much easier. 
 
+The following are the attributes that we can put on entities/properties to create indexes: 
+
+*\[Index\]* - creates non-unique index
+
+*\[Unique\]* - creates a unique index
+
+*\[ClusteredIndex\]* - creates a clustered index
+
+When one of these attributes without parameters is placed on a property, it identifies an index based on a single column. There is another form - with property name list as a parameter. We place it on entity and it identifies a composite index. For example, let's make publisher name unique, so no two publishers with the same name: 
+
+```c#
+  [Size(100), Unique]
+  string Name { get; set; }
+```
+Let's add a composite clustered index on a book: 
+
+```c#
+  [Entity, ClusteredIndex("Category,Id")]
+  public interface IBook {
+```
+
+and also an index on *Price*: 
+
+```c#
+    [Index]
+    decimal Price { get; set; }
+```
+
+Now if you run the demo app again, you will see these indexes created in the database. Pretty easy!
+Notice that there are some extra indexes there - for example, index on *book.Publisher_id* column. This is an index on foreign key column. By default, MS SQL Server does not index foreign key columns. *VITA* adds this index automatically if there is a list property on the target entity. There is a publisher.Books list property, so probably the app will retrieve books by publisher Id quite often - so *VITA* creates an index automatically. 
+
+Read more about database schema maintenance in a separate document: [Developer guide: database schema](devguide_db).
 
 <a name="conc"/> 
 
 ## Conclusion
-
-
-```c#
-
-```
+That concludes our step-by-step run through some very features of the framework. There is more - read other guides or browse the source code of tests and samples in the project repository. 
 
 
 
