@@ -15,8 +15,8 @@
 1. [List properties: many-to-many](#many2many)
 1. [Logging and diagnostics](#logging)
 1. [Querying with LINQ](#linq)
-1. [Database indexes](#indexes)
 1. [Database views](#views)
+1. [Database indexes](#indexes)
 1. [Direct data access](#misc)
 1. [Other features and facilities](#misc)
 
@@ -371,40 +371,53 @@ WHERE ba$."Book_Id" = @P0
 ORDER BY a$."LastName", a$."FirstName";
 ```
 
-<a name="indexes"/> 
+<a name="logging"/> 
 ## Logging and diagnostics
-Before we move on to LINQ and other advanced subjects, we need to address one important aspect - diagnostics and logging. For a complex system like an ORM, it is important to be able to see what's going on inside - like seeing the SQLs that were executed peforming data access operations in your code. 
 
-It is easy to make *VITA* write all its actions to file. Just assign *entityApp.LogPath* variable: either file name, or full file path: 
+Before we move on to LINQ and other advanced subjects, we need to address one important aspect - diagnostics and logging. For a complex system like an ORM, it is important to be able to see what's going on inside - like seeing SQLs executed for entity-level actions in your code. 
+
+It is easy to make *VITA* to produce a log file. Just assign *entityApp.LogPath* variable: either a file name (then it will be in 'bin' folder), or full file path: 
 
 ```c#
-  bookEntityApp.LogPath = "booksLog.txt";
+  bookEntityApp.LogPath = "booksLog.txt"; 
 ```
 
 The resulting log will mostly contain SQL statements executed, with stats (time, # of records), and errors if any. If you want errors also go to a separate errors-only file, you can assign the *ErrorLogPath* property - this file will contain errors only, with verbose activity output. 
 
-If you need to see the last executed SQL in code (often helps in testing and debugging), you can use the following method: 
+To retrieve the last executed SQL in code (often happen in testing and debugging), get the last Db command like this:
 
 ```c#
   var book = session.GetEntity<IBook>(bookId); 
   IDbCommand cmd = session.GetLastCommand(); // will return DbCommand that was just executed
 ```
+
 *cmd.CommandText* contains the SQL executed, and parameters collection has parameter values if any. When debugging the code and stopped on breakpoint you can always reach this last command by expanding the 'session' variable in Watch or Locals window in VS Debugger.
 
 Use these facilities to inspect SQLs and other data about operations under the hood, check timing of certain complex queries, etc. Even if *VITA* builds SQLs for you, and does it well in most cases, you need to check regularly what happens - just review to logs after execution, you may spot something that needs fixing. 
 
-You can also direct the logs to database. *Vita.Modules.Logging* package provides this facility, and *WebTests* project in source repo demo-s it. The tests write the log of all REST calls coming to the server, with timing and stats, along with all SQL that were executed when processing the request.    
+You can also direct the logs to a database. *Vita.Modules.Logging* package provides this functionality, and *WebTests* project in source repo demonstrates it. The tests write the log of all REST calls coming to the server, with timing and stats, along with all SQL that were executed when processing the request.    
+
+<a name="linq"/> 
+
+## Querying with LINQ
+
+
+
+
+<a name="views"/> 
+
+## Database views
 
 <a name="indexes"/> 
 
-## Database fine-tuning: indexes
+## Database indexes
 
 
 ```c#
 
 ```
 
-<a name="misc"/> 
 
-## Miscellaneous
+
+1. [Direct data access](#misc)
 Batch updates, locking, 
