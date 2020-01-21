@@ -1,5 +1,3 @@
-**(THIS DOCUMENT IS CURRENTLY UNDER CONSTRUCTION)**
-
 # VITA ORM Highlights
 
 ### Full-featured ORM
