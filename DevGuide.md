@@ -411,10 +411,36 @@ WHERE "Price" < 20 AND "Category" = 0
 ORDER BY "Price";
 ```
  
-Any LINQ query starts with the call *session.EntitySet<T>()* - it returns *IQueryable<>* instance which is then used to build a query, with filters, joins, ordering, paging (take/skip), etc. 
+Any LINQ query starts with the call *session.EntitySet<T>()* - it returns *IQueryable<>* instance which is then used to build a query. 
 
-In general whatever    
+In general *VITA* LINQ engine supports all functionality available the static methods of the *Queryable<T>* class in System.Linq namespace:  with filters, joins, ordering, paging (take/skip), projecting into auto-objects, etc. But note, that not all LINQ translations are possible, not all c# functions or conversions have equivalent in SQL. *VITA* may reject some queries, or they may fail at the server. 
 
+There is one nice aspect about *VITA*'s implementation of LINQ - it makes joins easier in many cases. When you use entity properties that are references to entities (ex: book.Publisher), or entity lists (ex: book.Authors), the translation engine adds necessary joins automatically. For example: 
+ 
+```c#
+  var cheapBooks = session.EntitySet<IBook>()
+            .Where(b => b.Price < 20 && b.Category == BookCategory.Programming)
+            .OrderBy(b => b.Price)
+            .Select(b => new { b.Title, Publisher = b.Publisher.Name})             
+            .ToList();
+```
+We are selecting books with an author with first name John, and return tuples (title, publisher name). Here is the SQL: 
+
+```SQL
+SELECT  b0$."Title" AS "Title", p$."Name" AS "Publisher"
+FROM "books"."Book" b0$
+     INNER JOIN "books"."Publisher" p$ ON p$."Id" = b0$."Publisher_Id"
+WHERE EXISTS 
+  (SELECT  *
+FROM "books"."BookAuthor" ba$
+     INNER JOIN "books"."Author" a0$ ON a0$."Id" = ba$."Author_Id"
+WHERE ba$."Book_Id" = b0$."Id" AND a0$."FirstName" = 'John');
+```
+
+As you see, the engine adds a join to publisher to return its name, and a sub-query for authors and link tables. We did not have to use join syntax to produce this query. 
+
+This was a quick overview of LINQ functionality in *VITA*. See more in a separate document [Developer guide: LINQ](devguide_linq).
+One really useful feature - you can create not only SELECTs, but also insert/update/delete queries from LINQ expressions.  
 
 <a name="indexes"/> 
 
