@@ -2,11 +2,11 @@
 
 [VITA ORM Highlights](Vita_Hili)
 
-[Exploring Source Code](Exploring-Source-Code)
+[Exploring the Source Code](Exploring-Source-Code)
 
 [VITA Nuget Packages](VITA-Nuget-Packages)
 
-[Code changes history](Code-changes-history)
+[Code Changes History](Code-changes-history)
 
 
 [Developer Guide: Step-by-Step run](devguide)
