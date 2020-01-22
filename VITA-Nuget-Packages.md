@@ -2,8 +2,8 @@
 
 VITA binaries are distributed in the following NuGet packages: 
 
-* **Vita** - contains Vita.dll assembly. Implements core framework functionality. It also contains a driver (provider) for MS SQL Server. This assembly is all you need for an application working with MS SQL as a database server.
-* **Vita.Web** - contains Vita.Web.dll assembly, which defines a number of classes for integration with Web API stack.   
+* **Vita** - contains Vita.dll assembly. Implements core framework functionality. 
+* **Vita.Web** - contains Vita.Web.dll assembly, integration with ASP.NET-Core. Provides custom middleware class and some other facilities.     
 * **A set of  packages named Vita.Data.\*** - drivers (providers) for database servers. There is one package for each driver type: 
 Vita.Data.MsSql, Vita.Data.MySql, Vita.Data.Postgres, Vita.Data.Oracle, Vita.Data.SQLite. 
 * **Vita.Modules.Login** - Login entity module - entity/tables definitions, operational logic. Complete solution of Login functionality.
