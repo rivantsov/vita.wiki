@@ -11,7 +11,7 @@ Vita.Data.MsSql, Vita.Data.MySql, Vita.Data.Postgres, Vita.Data.Oracle, Vita.Dat
 * **Vita.Modules.Logging** - logging to database functionality.
 * **Vita.Modules.Legacy** - modules ported from older version for backward support of existing applications.
 
-All Vita packages have corresponding symbols package that are uploaded to symbolsource.org. These packages allow you to step into VITA source code when investigating an issue. For this you need to add symbolsource site as source server in Visual Studio options: http://srv.symbolsource.org/pdb/Public .
+All Vita packages have corresponding symbols package that are uploaded to *symbolsource.org*. These packages allow you to step into VITA source code when investigating an issue. For this you need to add symbolsource site as source server in Visual Studio options: http://srv.symbolsource.org/pdb/Public .
 
 
 
