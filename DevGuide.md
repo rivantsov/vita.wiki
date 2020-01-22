@@ -435,7 +435,10 @@ WHERE ba$."Book_Id" = b0$."Id" AND a0$."FirstName" = 'John');
 
 As you see, the engine adds a join to publisher to return its name, and a sub-query for authors and link tables. We did not have to use join syntax to produce this query. 
 
-This was a quick overview of LINQ functionality in *VITA*. See more in a separate document [Developer guide: LINQ](devguide_linq).
+This was a quick overview of LINQ functionality in *VITA*. See more in a separate document:
+
+ [Developer guide: LINQ](devguide_linq)
+ 
 One really useful feature - you can create not only SELECTs, but also insert/update/delete statements using LINQ expressions. So for example, you can make a LINQ-based command to change price of some books based on some criteria. 
 
 
@@ -475,7 +478,9 @@ and also an index on *Price*:
 Now if you run the app again, you will see these indexes created in the database. Pretty easy!
 Notice that there are some extra indexes there - for example, index on *book.Publisher_id* column. This is an index on foreign key column. By default, MS SQL Server does not index foreign key columns. *VITA* adds this index automatically if there is a list property on the target entity. There is a publisher.Books list property, so probably the app will retrieve books by publisher Id quite often - so *VITA* creates an index automatically. 
 
-Read more about database schema maintenance in a separate document: [Developer guide: database schema](devguide_db).
+Read more about database schema control in a separate document:
+
+[Developer guide: database schema](devguide_db).
 
 <a name="conc"/> 
 
