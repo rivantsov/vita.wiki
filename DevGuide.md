@@ -4,8 +4,8 @@
 - [Introduction](#intro)
 - [Data model: Entities](#entities)
 - [Entity App](#entityapp)
-- [Connect and Run the App](#connect)
-- [Simple Read/Write Operations](#readwrite)
+- [Connect and run the app](#connect)
+- [Simple read/rrite operations](#readwrite)
 - [Useful extensions for creating entities](#ext)
 - [List properties: one-to-many](#one2many)
 - [List properties: many-to-many](#many2many)
@@ -27,7 +27,7 @@ https://github.com/rivantsov/VitaGuideSample
 <a name="entities"/> 
 
 ## Creating a Data Model
-Start Visual Studio (2019 or later) and create a new class library projec:; language c#, platform .NET Standard 2.0; name it *BookStore*. Open Nuget package manager, find and install *Vita* nuget package. 
+Start Visual Studio (2019 or later) and create a new class library project; language c#, platform .NET Standard 2.0; name it *BookStore*. Open Nuget package manager, find and install *Vita* nuget package. 
 
 Rename the automatically created class file to *Entities.cs*, add *using Vita.Entities;* at the top, delete the class created by wizard.  
 
@@ -415,11 +415,10 @@ In general *VITA* LINQ engine supports all functionality available the static me
 There is one nice aspect about *VITA*'s implementation of LINQ - it makes joins easier in many cases. When you use entity properties that are references to entities (ex: book.Publisher), or entity lists (ex: book.Authors), the translation engine adds necessary joins automatically. For example: 
  
 ```c#
-  var cheapBooks = session.EntitySet<IBook>()
-            .Where(b => b.Price < 20 && b.Category == BookCategory.Programming)
-            .OrderBy(b => b.Price)
-            .Select(b => new { b.Title, Publisher = b.Publisher.Name})             
-            .ToList();
+  var booksByJohn = session.EntitySet<IBook>()
+        .Where(b => b.Authors.Any(a => a.FirstName == "John"))
+        .Select(b => new { b.Title, Publisher = b.Publisher.Name})             
+        .ToList();
 ```
 We are selecting books with an author with first name John, and return tuples (title, publisher name). Here is the SQL: 
 
@@ -443,13 +442,11 @@ One really useful feature - you can create not only SELECTs, but also insert/upd
 <a name="indexes"/> 
 
 ## Database indexes
-When we first executed our demo app, VITA created all database objects - tables, primary and foreign keys. But one thing is still missing - indexes. We do not need extra SQL scripts for this - VITA can handle this.
+When we first executed our demo app, VITA created all database objects - tables, primary and foreign keys. *VITA* provides ways to control and manage the database schema right from the c# code. We will not go into all details here, this is a subject of another document. We will just show how to add one important thing that was missing in our data model - indexes.
  
-> In general, many of the aspects of database schema can be maintained by *VITA*, making your development process much easier. 
+The following attributes control database indexes: 
 
-The following are the attributes that we can put on entities/properties to create indexes: 
-
-*\[Index\]* - creates non-unique index
+*\[Index\]* - creates a non-unique index
 
 *\[Unique\]* - creates a unique index
 
@@ -475,7 +472,7 @@ and also an index on *Price*:
     decimal Price { get; set; }
 ```
 
-Now if you run the demo app again, you will see these indexes created in the database. Pretty easy!
+Now if you run the app again, you will see these indexes created in the database. Pretty easy!
 Notice that there are some extra indexes there - for example, index on *book.Publisher_id* column. This is an index on foreign key column. By default, MS SQL Server does not index foreign key columns. *VITA* adds this index automatically if there is a list property on the target entity. There is a publisher.Books list property, so probably the app will retrieve books by publisher Id quite often - so *VITA* creates an index automatically. 
 
 Read more about database schema maintenance in a separate document: [Developer guide: database schema](devguide_db).
