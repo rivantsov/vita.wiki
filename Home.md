@@ -9,7 +9,7 @@
 [Code Changes History](Code-changes-history)
 
 
-[Developer Guide: Step-by-Step run](devguide)
+[Developer Guide: Step-by-Step](devguide)
 
 *The documentation is currently under development (Jan 20, 2020)*
 
