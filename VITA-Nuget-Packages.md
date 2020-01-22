@@ -7,7 +7,7 @@ VITA binaries are distributed in the following NuGet packages:
 * **A set of  packages named Vita.Data.\*** - drivers (providers) for database servers. There is one package for each driver type: 
 Vita.Data.MsSql, Vita.Data.MySql, Vita.Data.Postgres, Vita.Data.Oracle, Vita.Data.SQLite. 
 * **Vita.Modules.Login** - Login entity module - entity/tables definitions, operational logic. Complete solution for login functionality.
-* **Vita.Modules.Login.Api** - REST-ful API for Login module.
+* **Vita.Modules.Login.Api** - RESTful API for Login module.
 * **Vita.Modules.Logging** - logging to database functionality.
 * **Vita.Modules.Legacy** - modules ported from older version for backward support of existing applications.
 
