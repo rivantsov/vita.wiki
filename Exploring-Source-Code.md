@@ -47,8 +47,7 @@ The projects are grouped into the following folders:
   6. UnitTests - a set of unit-test projects (for purists - these are more like integration tests) 
      * *Vita.Testing.BasicTests* - a set of unit tests for basic VITA functionality. 
      * *Vita.Testing.ExtendedTests* - advanced tests using BookStore sample model/database.
-     * *Vita.Testing.WebTests* - tests for RESTful API of bookstore application; uses Arrest nuget package as REST client 
-        to hit API endpoints. 
+     * *Vita.Testing.WebTests* - tests for RESTful API of bookstore application; uses [Arrest](https://github.com/rivantsov/arrest) library as REST client to hit the API endpoints. 
   
   
 ## Running the Test projects
