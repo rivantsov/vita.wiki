@@ -485,7 +485,7 @@ Read more about database schema control in a separate document:
 <a name="conc"/> 
 
 ## Conclusion
-That concludes our step-by-step run through some very features of the framework. There is more - read other guides or browse the source code of tests and samples in the project repository. 
+That concludes our step-by-step walk through the process of creating a simple app using some basic features of *VITA*. There is more - read other guides or browse the source code of tests and samples in the project repository. 
 
 
 
