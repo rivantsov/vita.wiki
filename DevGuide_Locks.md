@@ -1,6 +1,4 @@
-**(THIS DOCUMENT IS CURRENTLY UNDER CONSTRUCTION)**
-
-# VITA Developer Guide - Concurrency and Locks 
+# Compound Documents: Consistency and Locks 
 
 ### Contents
 1. [Compound documents and consistency](#overview)

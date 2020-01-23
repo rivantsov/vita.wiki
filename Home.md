@@ -11,6 +11,9 @@
 
 [Developer Guide: Step-by-Step](devguide)
 
+[Compound Documents: Consistency and Locks](devguide_locks)
+
+
 *The documentation is currently under development (Jan 20, 2020)*
 
 
