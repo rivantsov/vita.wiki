@@ -5,7 +5,6 @@
 ### Contents
 1. [Overview - preserving consistency with locks](#overview)
 1. [VITA locking API](#api)
-1. [Locks, transactions, connections](#connections) 
 1. [Exceptions](#exc) 
 1. [NoLock option](#nolock)
 
@@ -44,14 +43,15 @@ For all database servers the lifetime of the lock is the enclosing transaction. 
 
 ### VITA locking API 
 
-The lock-related methods are implemented as extensions in a static class in *Vita.Entities.Locking* namespace. If you add a *using* clause for this namespace, you will see  extra overloads to core *IEntitySession* methods and a method to release locks: 
+The lock-related methods are implemented as extensions in a static class in *Vita.Entities.Locking* namespace. If you add a *using* clause for this namespace, you will see  extra methods available for *IEntitySession*: 
+
 ```c#
-  session.GetEntity<TEntity>(object pk, LockOptions options);
+  session.GetEntity<TEntity>(object primaryKey, LockOptions options);
   session.EntitySet<TEntity>(LockOptions options);
   session.ReleaseLocks();
 ```
 
-The *LockOptions* flag enumeration has the following members:
+Here is the *LockOptions* flag enumeration:
 ```c#
   [Flags]
   public enum LockOptions {
@@ -62,57 +62,21 @@ The *LockOptions* flag enumeration has the following members:
   }
 ```
 
-The last two members are the lock types that we are interested in here. The *NoLock* value is for different situation and discussed in the [section below](#nolock).
+The *GetEntity* method with lock option starts a transaction and executes a select-by-id SQL with extra locking clause, dependent on the server type. Use this method to load and lock the **document header**.
+ 
+For a READ operation: 
+* Load document header using *SharedRead* option; this will start a transaction;
+* Load document details - all other related records that are port of the document;
+* call *session.Release* to release the lock. The method simply aborts the current transaction;
 
-The *GetEntity* method starts a transaction and executes a select-by-id SQL with extra locking clause, dependent on the server type. Use this method to load and lock the document header. For a READ operation load document details and release the locks by using the *ReleaseLocks()* method. The *ReleaseLocks()* simply aborts the transaction. Just like with completing transactions, a good practice is to use try/finally block, and put *ReleaseLocks()* inside *finally* block. For an UPDATE operation, after setting the update lock with *GetEntity()* method, load/change document details (and header), finishing with *session.SaveChanges()* - it will save changes, commit the transaction releasing the locks. 
+For a WRITE operation: 
+* Load document header using *ForUpdate* option; this will start a transaction;
+* Execute all read/write operations over document parts;
+* Call *session.SaveChanges()*; the method will apply changes and commit transaction, thus releasing the lock.
 
-The *EntitySet<T>(...)* is for locking multiple records. The method returns a queryable object with a 'trigger' inside. It will not do any locking immediately; but when you execute a LINQ query based on this object, it will start a transaction and add a locking clause to the SQL, thus locking all records touched by a query. 
 
-We recommend using the *GetEntity()* method in most cases. When you need to update multiple documents selected by some criteria,  first find the IDs of all documents using a LINQ query without locks, and then to lock/update all documents one-by-one.
 
-The following sample code shows a typical use of locking methods - for locked update and locked document load: 
-
-```c#
-  public void AddBookToOrder(IEntitySession session, Guid orderId, 
-                             Guid bookId, int quantity) {
-    var order = session.GetEntity<IBookOrder>(orderId, LockOptions.ForUpdate);
-    var book = session.GetEntity<IBook>(bookId);
-    var orderLine = session.NewEntity<IBookOrderLine>();
-    orderLine.Order = order;
-    orderLine.Book = book;
-    orderLine.Quantity = quantity;
-    orderLine.Price = book.Price;
-    order.Lines.Add(orderLine);
-    // that's why we need lock!
-    order.Total = order.Lines.Sum(ol => ol.Price * ol.Quantity);
-    session.SaveChanges(); 
-  }
-  
-  public BookOrderStats GetBookOrderStats(IEntitySession session, Guid orderId) {
-    try {
-      var order = session.GetEntity<IBookOrder>(orderId, LockOptions.SharedRead);
-      return new BookOrderStats() { 
-        OrderId = orderId, LineCount = order.Lines.Count, 
-        MaxPrice = order.Lines.Max(ol => ol.Price) };
-    } finally {
-      session.ReleaseLocks(); 
-    }
-  }
-```
-
-<a name="connections"/> 
-
-### Locks, transactions, connections 
-
-The scope of the database lock (its lifetime) is the enclosing transaction. Any select statement is enclosed into an implicit transaction if there is no explicit transaction already. This means that a standalone select with lock would release the lock as soon as it completes. To make a lock last longer, we need to start an explicit transaction before we execute Select with lock. VITA does just that. 
-
-By default, the SELECTs are executed on a connection that is fresh-opened and is closed after the command completes. You can make a connection permanently associated with a session by using a direct DB access facility (_session.GetDirectDbConnector* method). The connection and transaction opened in this case are attached to the Entity session and stay with it until you close it. 
-
-This facility is used in locking. Whenever you request a lock, a connection is opened and is attached to the entity session. The system starts a transaction and then executes the Select-with-lock statement. All consequitive operations (reads and writes) are executed in the context of this transaction. The transaction is committed when you call *session.SaveChanges()* or  *session.ReleaseLocks*. 
-
-Note that this behavior - auto-commit on *SaveChanges* is slightly different from what you have with direct db connector operations. If you start a transaction through direct connector and then call *SaveChanges()*, the method does not introduce its own transaction, it recognizes there is already one on connection, and it does not commit it. It assumes that the code that started the transaction will commit it explicitly. For a transaction started by locking method, it is different. The transaction is marked with a flag *CommitOnSave*, so *SaveChanges()* call will commit it automatically. 
-
-<a name="connections"/> 
+<a name="exc"/> 
 
 ### Exceptions
 What happens with lock transactions and connection if an exception is thrown? We all know that db connections should be closed and transactions ended explicitly after you done using them.  In case of an exception, you normally close the connection in the catch block. The read-with-lock operations in VITA do open connections and start transactions - so lets explain what happens when exception is thrown. 
@@ -136,9 +100,8 @@ We have one remaining problem - enabling snapshot isolation at database level. Y
 
 *This option has effects only in MS SQL Server*. 
 
-There's an extra value of *LockOptions* enum: NoLock. Note that it is different from *LockOptions.None*: with *None*, no hints are added to table reference in SQL, so *GetEntity(pk, LockOptions.None)* behaves the same as regular *GetEntity* method. With *LockOptions.NoLock*, the actual SQL will have a hint 'With(NOLOCK)' added to table references. Roughly, it instructs the server engine to read the data without establishing any locks or waiting for any locks already there. 
+There's an extra value of *LockOptions* enum: NoLock. 
+> Note that it is different from *LockOptions.None*: with *None*, no hints are added to table reference in SQL, so *GetEntity(pk, LockOptions.None)* behaves the same as regular *GetEntity* method. With *LockOptions.NoLock*, the actual SQL will have a hint 'With(NOLOCK)' added to table references. Roughly, it instructs the server engine to read the data without establishing any locks or waiting for any locks already there. 
 
-The *NoLock* option is useful in statistical queries against large, heavily-used transactional tables that have a constant flow of updates/inserts/deletes. If you run a statistical query against that table - count rows or sum values based on some filter - normally it would have to wait until all writes are completed, then it will most likely lock the entire table and run, making all incoming writes to wait. This is a necessary behavior if you want the result to be a correct representation of data at some point in time. But this can really disturb the flow of concurrent operations, especially if the statistical query is complex and takes some time to complete. 
-
-However, in most cases for statistical queries you do not need an absolute precision, you're OK with a ballpark, accurate within a few seconds window. In this case you can use the *NoLock* option - the query will run without blocking out any writes, and will use whatever is there, committed or not. The heavy transactional load will be going undisturbed and you can get your stats - everybody's happy. 
+Read more about *NoLock* SQL Server hint online - it is well covered out there. 
 
