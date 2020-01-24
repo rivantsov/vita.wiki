@@ -1,9 +1,10 @@
 # Developer Guide: Locking, Consistency, Isolation 
 
 ## Contents
-1. [Compound documents and consistency](#overview)
-1. [VITA locking API](#api)
-1. [NoLock option](#nolock)
+* [Compound documents and consistency](#overview)
+* [VITA locking API](#api)
+* [MS SQL Server - enabling snapshot isolation](#snapshot)
+* [MS SQL Server - NoLock option](#nolock)
 
 <a name="overview"/> 
 
@@ -59,9 +60,20 @@ For a WRITE operation:
 
 Note: If any of the read or update database operations fail, *VITA* automatically aborts the current transaction thus releasing all locks.  
 
+<a name="snapshot"/> 
+
+## MS SQL Server - enabling snapshot isolation
+In the case of MS SQL Server it is necessary to enable snapshot isolation on the database to make the locking facilities of *VITA* to work. Make sure you run the following commands against your database (substitute the database name):  
+
+```SQL
+  ALTER DATABASE (dbname) SET ALLOW_SNAPSHOT_ISOLATION ON;
+  ALTER DATABASE (dbname) SET READ_COMMITTED_SNAPSHOT ON;
+```
+
+
 <a name="nolock"/> 
 
-## NoLock option
+## MS SQL Server - NoLock option
 
 *This option has effects only in MS SQL Server*. 
 

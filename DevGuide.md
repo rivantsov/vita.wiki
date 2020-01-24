@@ -7,8 +7,7 @@
 - [Connect and run the app](#connect)
 - [Simple read/rrite operations](#readwrite)
 - [Useful extensions for creating entities](#ext)
-- [List properties: one-to-many](#one2many)
-- [List properties: many-to-many](#many2many)
+- [List properties](#listprops)
 - [Logging and diagnostics](#logging)
 - [Querying with LINQ](#linq)
 - [Database indexes](#indexes)
@@ -92,17 +91,41 @@ Value types (int, DateTime) are mapped to non-nullable columns; to make it nulla
 
 Finally, notice the *Publisher* property of type *IPublisher*. It is a reference to another entity, which will be translated into a column *Publisher_Id* and a foreign key constraint pointing to *IBook.Id*. At runtime, the property will return the corresponding publisher instance, loaded lazily on the first touch. 
 
-With these two entities we have a very simple data model. Let's now stop with the model and create the application and run it. 
+Naturally, books have authors. Authors/books is a many-to-many relation, so we use a link table with references to both tables: 
+
+```c#
+  [Entity]
+  public interface IAuthor {
+    [PrimaryKey, Identity]
+    int Id { get; set; }
+
+    [Size(50)]
+    string FirstName { get; set; }
+
+    [Size(50)]
+    string LastName { get; set; }
+
+  }
+
+  [Entity, PrimaryKey("Book,Author")] 
+  public interface IBookAuthor {
+    IBook Book { get; set; }
+    IAuthor Author { get; set; }
+  }
+```
+
+We have a data model with four entities. Let's see how it works - let's create the application and run it. We will see our entities turn into database tables.  
 
 <a name="entityapp"/> 
 
 ## Entity App
-The entities in *VITA* must be registered with a custom *EntityApp* -derived class, but not directly.  Entities are first grouped into into an entity module, and then the module is placed into the entity app:
+The entities in *VITA* must be registered with a custom *EntityApp* -derived class, but not directly.  Entities are first grouped into a custom entity module, and then the module is placed into the entity app:
 
 ```c#
   public class BooksEntityModule: EntityModule {
     public BooksEntityModule(EntityArea area): base(area, "BooksModule") {
-      this.RegisterEntities(typeof(IPublisher), typeof(IBook));
+      this.RegisterEntities(typeof(IPublisher), typeof(IBook), 
+                            typeof(IAuthor), typeof(IBookAuthor));
     }
   }
 
@@ -166,7 +189,6 @@ namespace BookStore.Demo {
 
   }
 }
-
 ```
 
 We are almost ready to run it - we just need to create the target database. Open *SQL Management Studio (SMS)* and create a new database *VitaGuideApp*. Adjust the connection string in *ConnString* variable if necessary. 
@@ -254,9 +276,9 @@ Then we can create a book in one line:
 We recommend creating extensions like these for all entities you define. This will make your code much shorter and cleaner. 
 
 
-<a name="one2many"/> 
+<a name="listprops"/> 
 
-## List properties: one-to-many
+## List properties
 *VITA* provides support for lists of entities that result from foreign key relations. Let's look again at *IBook* entity and its *Publisher* property: 
 
 ```c#
@@ -291,35 +313,9 @@ The loaded list is cached, so on consequitive reads the cached value is returned
 
 You may ask: what if I have more than one property linking the child to parent? This scenario is supported - all you need to do is specify which back-link property to use with additional *EntityRef* attribute. 
 
-<a name="many2many"/> 
+Publisher-books is a one-to-many relation: one publisher - many books. *VITA* also supports many-to-many relations like books-authors. We can define list properties on any side of the relation.  
 
-## List properties: many-to-many
-In the previous section we introduced a property based on a one-to-many relation: one publisher - many books. *VITA* supports many-to-many relations as well. 
-Out simple bookstore model was missing one important aspect. Books usually have authors. Clearly it is the case for many-to-many: a book may have 0 or more authors, and an author may have authored multiple books. In the relational world this is usually modeled with additional link table. So we add the following two entities: 
-
-```c#
-  [Entity]
-  public interface IAuthor {
-    [PrimaryKey, Identity]
-    int Id { get; set; }
-
-    [Size(50)]
-    string FirstName { get; set; }
-
-    [Size(50)]
-    string LastName { get; set; }
-
-  }
-
-  [Entity, PrimaryKey("Book,Author")] 
-  public interface IBookAuthor {
-    IBook Book { get; set; }
-    IAuthor Author { get; set; }
-  }
-```
-
-Now, in order to add an author to a book, we need to insert the author record (if it does not exist), and then insert the link record. Loading authors for a book would require building a join. *VITA* provides direct support for this case, making it much easier to manage many-to-many relations. 
-For a many-to-many relation, we can expose the target list (authors) as a property on the other entity (book). And the other way around; we will add both: 
+Loading authors for a book would require building a join. *VITA* provides direct support for this case, making it much easier to manage many-to-many relations. We can expose the target list (authors) as a property on the other entity (book). And the other way around. We add both list properties: 
 
 ```c#
     // in IBook entity 
@@ -362,10 +358,7 @@ ORDER BY a$."LastName", a$."FirstName";
 <a name="logging"/> 
 
 ## Logging and diagnostics
-
-Before we move on to LINQ and other advanced subjects, we need to address one important aspect - diagnostics and logging. For a complex system like an ORM, it is important to be able to see what's going on inside - like seeing SQLs executed for entity-level actions in your code. 
-
-It is easy to make *VITA* to produce a log file. Just assign *entityApp.LogPath* variable: either a file name (then it will be in 'bin' folder), or full file path: 
+For a complex system like an ORM, it is important to be able to see what's going on inside - like seeing SQLs executed for entity-level actions in your code. *VITA* can produce a detailed log file - just assign the *entityApp.LogPath* property. It can be either a file name (then it will be in 'bin' folder), or full file path: 
 
 ```c#
   bookEntityApp.LogPath = "booksLog.txt"; 
