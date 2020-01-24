@@ -91,7 +91,7 @@ Value types (int, DateTime) are mapped to non-nullable columns; to make it nulla
 
 Finally, notice the *Publisher* property of type *IPublisher*. It is a reference to another entity, which will be translated into a column *Publisher_Id* and a foreign key constraint pointing to *IBook.Id*. At runtime, the property will return the corresponding publisher instance, loaded lazily on the first touch. 
 
-Naturally, books have authors. Authors/books is a many-to-many relation, so we use a link table with references to both tables: 
+Naturally, books have authors. Authors/books is a many-to-many relation, so we use a link table/entity: 
 
 ```c#
   [Entity]
@@ -104,7 +104,6 @@ Naturally, books have authors. Authors/books is a many-to-many relation, so we u
 
     [Size(50)]
     string LastName { get; set; }
-
   }
 
   [Entity, PrimaryKey("Book,Author")] 
@@ -113,7 +112,7 @@ Naturally, books have authors. Authors/books is a many-to-many relation, so we u
     IAuthor Author { get; set; }
   }
 ```
-
+Notice a composite primary key on *IBookAuthor* table - the actual key on the table will be based on foreign key columns: (Book_id, Author_Id). 
 We have a data model with four entities. Let's see how it works - let's create the application and run it. We will see our entities turn into database tables.  
 
 <a name="entityapp"/> 
@@ -161,7 +160,8 @@ using Vita.Data.MsSql;
 
 namespace BookStore.Demo {
   class Program {
-    static string ConnString = @"Data Source=.;Initial Catalog=VitaGuideApp;Integrated Security=True";
+    static string ConnString = 
+       @"Data Source=.;Initial Catalog=VitaGuideApp;Integrated Security=True";
     static BooksEntityApp _app; 
 
     static void Main(string[] args) {
@@ -186,7 +186,6 @@ namespace BookStore.Demo {
            MsSqlDbDriver.DefaultMsSqlDbOptions, ConnString);
       _app.ConnectTo(dbSettings);
     }
-
   }
 }
 ```
@@ -240,7 +239,6 @@ Unfortunately interfaces do not have constructors. But we can do a very close th
       return pub; 
     }
   }
-
 ```
 
 Now we can create a publisher with one line: 
@@ -279,7 +277,7 @@ We recommend creating extensions like these for all entities you define. This wi
 <a name="listprops"/> 
 
 ## List properties
-*VITA* provides support for lists of entities that result from foreign key relations. Let's look again at *IBook* entity and its *Publisher* property: 
+*VITA* provides direct support for entity lists that result from foreign key relations. Let's look again at *IBook* entity and its *Publisher* property: 
 
 ```c#
   [Entity]
@@ -370,7 +368,7 @@ To retrieve the last executed SQL in code (often happen in testing and debugging
 
 ```c#
   var book = session.GetEntity<IBook>(bookId); 
-  IDbCommand cmd = session.GetLastCommand(); // will return DbCommand that was just executed
+  IDbCommand cmd = session.GetLastCommand(); 
 ```
 
 *cmd.CommandText* contains the SQL executed, and parameters collection has parameter values if any. When debugging the code and stopped on breakpoint you can always reach this last command by expanding the 'session' variable in Watch or Locals window in VS Debugger.
