@@ -325,17 +325,6 @@ Loading authors for a book would require building a join. *VITA* provides direct
     IList<IBook> Books { get; }
 ```
 For many-to-many lists we have to explicitly specify the link entity using the *ManyToMany* attribute. 
-Now adding an author is simple: insert or get the author entity, and add it to the *book.Authors* list. *VITA* will take care of the link record *IBookAuthor*. Let's create two authors and add them to the book (we use creator extension method):  
-
-```c#
-  var john = session.NewAuthor("John", "Sharp");
-  var jack = session.NewAuthor("Jack", "Hacker");
-  bk.Authors.Add(john);
-  bk.Authors.Add(jack); 
-  session.SaveChanges();
-```
-
-If you want to 'break' the relation between a book and an author, you remove the author entity from *book.Authors* list. You can use a list on either side of the relation, but only one of them. 
 
 Now when you read the *book.Authors* property ...
 
@@ -352,6 +341,18 @@ FROM "books"."BookAuthor" ba$
 WHERE ba$."Book_Id" = @P0
 ORDER BY a$."LastName", a$."FirstName";
 ```
+
+Adding an author to a book is simple - just add the author to the *book.Authors* list. *VITA* will take care of the link record *IBookAuthor*. Let's create two authors and add them to the book:  
+
+```c#
+  var john = session.NewAuthor("John", "Sharp");
+  var jack = session.NewAuthor("Jack", "Hacker");
+  bk.Authors.Add(john);
+  bk.Authors.Add(jack); 
+  session.SaveChanges();
+```
+
+If you want to 'break' the relation between a book and an author, you remove the author entity from *book.Authors* list. You can use a list on either side of the relation, but only one of them. 
 
 <a name="logging"/> 
 
