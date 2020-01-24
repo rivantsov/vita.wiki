@@ -1,13 +1,13 @@
-# Compound Documents: Consistency and Locks 
+# Developer Guide: Locking, Consistency, Isolation 
 
-### Contents
+## Contents
 1. [Compound documents and consistency](#overview)
 1. [VITA locking API](#api)
 1. [NoLock option](#nolock)
 
 <a name="overview"/> 
 
-### Compound documents and consistency
+## Compound documents and consistency
 
 In many cases the application data is logically organized in compound multi-entity documents. These documents are stored in the database as multiple rows in multiple tables per single document. For example, an Invoice document may include a header entity/row and multiple detail rows. It is important to ensure the integrity and internal consistency of these documents - Invoice total in the header must match sum of amounts in detail rows.  
 
@@ -24,7 +24,7 @@ Database servers provide facilities that allow applications to meet these requir
 
 <a name="api"/> 
 
-### VITA locking API 
+## VITA locking API 
 
 The lock-related methods are implemented as extensions in a static class in *Vita.Entities.Locking* namespace. If you add a *using* clause for this namespace, you will see  extra methods available for *IEntitySession*: 
 
@@ -61,7 +61,7 @@ Note: If any of the read or update database operations fail, *VITA* automaticall
 
 <a name="nolock"/> 
 
-### NoLock option
+## NoLock option
 
 *This option has effects only in MS SQL Server*. 
 

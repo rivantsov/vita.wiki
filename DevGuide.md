@@ -1,6 +1,6 @@
-# VITA Developer Guide - Step-by-Step
+# Developer Guide: Step-by-step Walkthrough
 
-### Contents 
+## Contents 
 - [Introduction](#intro)
 - [Data model: Entities](#entities)
 - [Entity App](#entityapp)
