@@ -50,7 +50,7 @@ The *GetEntity* method with lock option starts a transaction and executes a sele
  
 For a READ operation: 
 * Load document header using *SharedRead* option; this will start a transaction;
-* Load document details - all other related records that are port of the document;
+* Load document details - all other related records that are part of the document;
 * call *session.Release* to release the lock. The method simply aborts the current transaction;
 
 For a WRITE operation: 
@@ -58,12 +58,14 @@ For a WRITE operation:
 * Execute all read/write operations over document parts;
 * Call *session.SaveChanges()*; the method will apply changes and commit transaction, thus releasing the lock.
 
-Note: If any of the read or update database operations fail, *VITA* automatically aborts the current transaction thus releasing all locks.  
+Notes: If any of the read or update database operations fail, *VITA* automatically aborts the current transaction thus releasing the lock.
 
 <a name="snapshot"/> 
 
 ## MS SQL Server - enabling snapshot isolation
-In the case of MS SQL Server it is necessary to enable snapshot isolation on the database to make the locking facilities of *VITA* to work. Make sure you run the following commands against your database (substitute the database name):  
+In the case of MS SQL Server locking facility relies on snapshot isolation mode which must be enabled for the database. You need to do it just once in a lifetime of the database instance. 
+
+Make sure you run the following commands against your database (substitute the database name):  
 
 ```SQL
   ALTER DATABASE (dbname) SET ALLOW_SNAPSHOT_ISOLATION ON;
