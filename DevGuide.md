@@ -352,7 +352,7 @@ Adding an author to a book is simple - just add the author to the *book.Authors*
   session.SaveChanges();
 ```
 
-If you want to 'break' the relation between a book and an author, you remove the author entity from *book.Authors* list. You can use a list on either side of the relation, but only one of them. 
+If you want to 'break' the relation between a book and an author, you remove the author entity from *book.Authors* list. You can use the list on either side of the relation, but only one of them. 
 
 <a name="logging"/> 
 
