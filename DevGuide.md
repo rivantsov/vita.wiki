@@ -87,6 +87,7 @@ Once we have a publisher, we can introduce a book entity:
 ```
 
 This entity is a bit more complex. The *Nullable* attribute indicates 'allow nulls' on the mapped column in the database. Strings are not nullable by default, and need either *Size* (max size for nvarchar column), or *Unlimited* to mark as 'nvarchar(max)'. 
+
 Value types (int, DateTime) are mapped to non-nullable columns; to make it nullable in database, use nullable c# types like *int?*. We also have a property of enum type *BookCategory*. This property is mapped to the 'underlying' int type of the enum - *Int32* in this case.
 
 Finally, notice the *Publisher* property of type *IPublisher*. It is a reference to another entity, which will be translated into a column *Publisher_Id* and a foreign key constraint pointing to *IBook.Id*. At runtime, the property will return the corresponding publisher instance, loaded lazily on the first touch. 
@@ -229,6 +230,7 @@ Once we execute this code, we can go to *SMS* and verify that records are actual
 
 ## Useful extensions for creating entities
 The code creating entities in the last snippet has one visual flaw - it takes a lot of lines. If we have to create the same entity in multiple places, that would be ugly. Plus, we might forget to assign something in one of the copies, and will not discover it until it fails at runtime. It would be nice to have a 'constructor' - a function that takes all properties of the new entity and fills it, possibly checking for valid values. 
+
 Unfortunately interfaces do not have constructors. But we can do a very close thing using extension methods. We can create an extension of the *IEntitySession* interface for the entities we define, for example:
 
 ```c#
@@ -248,6 +250,7 @@ Now we can create a publisher with one line:
 ```
 
 We can do exactly the same for *IBook* entity, but there is one more trick we can use. A book requires publisher, it is a required non-nullable property. Which means we can implement the book creator method as an extension of *IPublisher* interface, not *IEntitySession*. Even better - we do not need to pass the session, we can retrieve it from the publisher entity.
+
 Entity instances are tracked by the originating session, and any entity keeps an internal reference to the parent session. There is a helper method that will get the session from an entity. So here is the book creator method: 
    
 ```c#
@@ -320,7 +323,7 @@ Loading authors for a book would require building a join. *VITA* provides direct
     [ManyToMany(typeof(IBookAuthor)), OrderBy("LastName,FirstName")]
     IList<IAuthor> Authors { get; }
 
-    // in IPublisher entity 
+    // in IAuthor entity 
     [ManyToMany(typeof(IBookAuthor)), OrderBy("Title")]
     IList<IBook> Books { get; }
 ```
