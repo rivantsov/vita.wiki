@@ -15,9 +15,10 @@
 *VITA* comes with the *LINQ* engine implementation for all supported database servers. *LINQ* technology allows you to formulate database queries as strongly-typed c# expressions, which are translated into *SQL* statements, then executed, and the results are delivered as entities to your code tier. We assume you are familiar with general *LINQ* concepts and have some knowledge of *SQL*.  
 
 The source code examples in this document are taken (adapted) from a small demo app available on github:
+
 https://github.com/rivantsov/VitaGuideSample
 
-This application models a very simple online bookstore with books, publishers, authors. 
+The sample application models a very simple online bookstore with books, publishers, authors. 
 
 <a name="intro"/> 
 
