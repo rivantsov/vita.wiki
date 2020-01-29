@@ -101,7 +101,7 @@ The previous query was returning tuples of strings. You can return entities as w
 ```
 There are a few points worth noting: 
 - The returned entities are attached to the *session* - they are 'tracked' by the session. If you modify any of the entities, session 'knows' about it, and the *session.SaveChanges()* call will submit the updates to the database. 
-- The session ensures 'single-instance' rule - there is only one entity, single instance of an entity mapped to a specific row in database table, within a given. So if you run other queries, before or after, and they return books as well, and one or more of these is 'cheap book', then an *IBook* in other query is exactly the same object (.NET object) as in the 'cheapBooks' list. Same primary key - same instance.  
+- The session ensures 'single-instance' rule - there is only one entity, single instance of an entity mapped to a specific row in database table, within a given session. So if you run other queries, before or after, and they return books as well, and one or more of these is 'cheap book', then across all queries' results, this book is represented by the same object(.NET object). Same primary key - same instance.  
 
 Because of the 'single-instance' rule, you can always rely on comparing .NET entities as objects, instead of comparing primary key values - it is often easier. 
 
