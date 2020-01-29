@@ -5,6 +5,8 @@
 ## Contents
 - [Introduction](#intro)
 - [Basic LINQ operations](#basic)
+- [INNER vs OUTER join](#inner)
+- [Returning entities from a query](#entities)
 
 
 <a name="intro"/> 
@@ -27,7 +29,7 @@ Any data operation starts with opening an entity session:
 ```
 > NOTE: We use a simplified way to open session, a shortcut. In majority of cases you will be using the *OperationContext* to open sessions - this object carries the identity of the current user (even if it is system or anonymous user), so that all data access operations are associated with the current user. 
 
-Let's write a non-trivial *LINQ* query, and then use to explain some basic concepts: 
+Let's write a non-trivial *LINQ* query, and then briefly comment on its elements. Let's find first 5 books with an author with first name "John", ordered by price, and return tuples (title, publisher name):  
 
 ```c#
   var booksByJohn = session.EntitySet<IBook>()
@@ -37,14 +39,15 @@ Let's write a non-trivial *LINQ* query, and then use to explain some basic conce
           .Select(b => new { b.Title, Publisher = b.Publisher.Name })
           .ToList();
 ```
-- Building a *LINQ* query always starts with getting an instance of *IQueryable\<TEntity\>* interface - the *session.EntitySet\<\>()* method retuns this object. 
-- You can use pretty much all of the facilities available on *Queryable* extension class: *Where* filters, *OrderBy*, *Skip*, *Take*, projection using *Select* and "new-auto-object", etc. 
-- You can return entities, your custom objects or auto-objects; you can return many or a single object/entity with methods like *First(filter?)* with optional filter; you can return simple values using methods like *Count()*.
-- You can make joins in your query (SQL joins). One cool thing about *VITA* is that in many cases you do not need to specify the join explicitly - you can use the entity/entity-list properties on entities instead. In these case the engine adds a *SQL* join automatically, with property join conditions. In this example we used two such properties: 
+Comments:
+- Building a *LINQ* query always starts with getting an instance of *IQueryable\<TEntity\>* interface - the *session.EntitySet\<\>()* method creates this object for you. 
+- You can use pretty much any of the facilities available on *Queryable* extension class: *Where* filters, *OrderBy*, *Skip*, *Take*, projection using *Select* and "new-auto-object", etc. 
+- You can return entities, your custom objects or auto-objects; you can return many or a single object/entity using methods like *First()*, with optional filter; you can return simple values using methods like *Count()*.
+- You can make joins in your query (SQL joins). One cool thing about *VITA* is that in many cases you do not need to specify the join explicitly - you can use the entity/entity-list properties instead. In this case the engine adds a *SQL* join automatically with proper join conditions. In this example we used two such properties: 
   - *book.Authors* list to filter on author's first name
   - *book.Publisher* property to include publisher's name in the output. 
 
-Once the code reaches *ToList()* call, the query is translated into *SQL* like that:
+Here is the resulting *SQL*:
 
 ```SQL
 SELECT  b0$."Title" AS "Title", p$."Name" AS "Publisher"
@@ -58,7 +61,7 @@ WHERE ba$."Book_Id" = b0$."Id" AND a0$."FirstName" = 'John')
 ORDER BY b0$."Price"
 OFFSET @P1 ROWS FETCH NEXT @P0 ROWS ONLY;
 ```
-    ... and executed. The results are converted into a list of auto-objects. 
+When this statement is executed, the results are converted into a list of auto-objects. 
 
 We used 'fluent' syntax to formulate the query (chain of *Queryable* calls), but we could use the SQL-like syntax:     
 
@@ -73,6 +76,43 @@ We used 'fluent' syntax to formulate the query (chain of *Queryable* calls), but
            .ToList();
 ```
 Both forms are equivalent, and the result is the same. 
+
+<a name="inner"/> 
+
+## INNER vs OUTER join
+In the previous example, all joins in SQL were INNER joins. When deriving joins from entity-type properties, the engine uses the following rule: 
+
+If the property linking two entities is nullable, then the resulting join is OUTER. Otherwise, for non-nullable property, the join is INNER. 
+
+For example, *book.Publisher* property is non-nullable (publisher is required for a book), so the join in the SQL is INNER. But if you put *\[Nullable\]* attibute on the *Publisher* property, you will see an OUTER join. 
+
+Later we will see how to create explicit joins, including OUTER join - these are a bit tricky. 
+
+<a name="entities"/> 
+
+## Returning entities from a query
+The previous query was returning tuples of strings. You can return entities as well:
+
+```c#
+  var cheapBooks = session.EntitySet<IBook>()
+        .Where(b => b.Price < 10)
+        .ToList(); 
+```
+There are a few points worth noting: 
+- The returned entities are attached to the *session* - they are 'tracked' by the session. If you modify any of the entities, session 'knows' about it, and the *session.SaveChanges()* call will submit the updates to the database. 
+- The session ensures 'single-instance' rule - there is only one entity, single instance of an entity mapped to a specific row in database table, within a given. So if you run other queries, before or after, and they return books as well, and one or more of these is 'cheap book', then an *IBook* in other query is exactly the same object (.NET object) as in the 'cheapBooks' list. Same primary key - same instance.  
+
+Because of the 'single-instance' rule, you can always rely on comparing .NET entities as objects, instead of comparing primary key values - it is often easier. 
+
+Sometimes it is desirable to return more than one entity per query result row. In this case, we can just return a tuple (auto-object): 
+```c#
+  var cheapBooksWithPubs = session.EntitySet<IBook>()
+      .Where(b => b.Price < 10)
+      .Select(b => new { Book = b, Pub = b.Publisher})
+      .ToList();
+```
+All the *IBook* and *IPublisher* entities returned in tuples are 'normal' entities, tracked by the session instance. This method is useful when you are planning to update both books and their publishers, so you need to load both.  
+
 
 
 
