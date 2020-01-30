@@ -7,7 +7,7 @@
 - [Basic LINQ operations](#basic)
 - [INNER vs OUTER join](#inner)
 - [Returning entities from a query](#entities)
-
+- [Group-by and aggregates](#groupby)
 
 <a name="intro"/> 
 
@@ -114,7 +114,48 @@ Sometimes it is desirable to return more than one entity per query result row. I
 ```
 All the *IBook* and *IPublisher* entities returned in tuples are 'normal' entities, tracked by the session instance. This method is useful when you are planning to update both books and their publishers, so you need to load both.  
 
+<a name="groupby"/> 
+
+## Group-by and aggregates
+
+VITA LINQ engine supports grouping and aggregate functions. The following query groups books by category and returns triplets (Category, book count, max price):
+
+```c#
+      var booksByCatQuery =
+          from b in session.EntitySet<IBook>()
+          group b by b.Category into g
+          orderby g.Key
+          select new {
+            Category = g.Key, BookCount = g.Count(),
+            MaxPrice = g.Max(b => b.Price)
+          };
+      var booksByCat = booksByCatQuery.ToList(); 
+```
+
+>Note that not all *Queryable.GroupBy* overloads are supported - those that have *IEqualityComparer* parameter are not supported. For other cases, you might eventually get 'groupby type non-supported' error for some non-trivial queries - this just means LINQ engine could not figure out the proper SQL, try to reformulate the query. 
+
+We can also use aggregate functions without group-by, over entire table, possibly with WHERE clause. For a single aggregate: 
+
+```c#
+  var progrBooksCount = session.EntitySet<IBook>()
+        .Where(b => b.Category == BookCategory.Programming)
+        .Count();
+```
+
+If you need to return multiple aggregates, just use fake group-by clause that groups all in a single group: 
+```c#
+  var progrBooksStats = session.EntitySet<IBook>()
+        .Where(b => b.Category == BookCategory.Programming)
+        .GroupBy(b => 0)
+        .Select(g => new { BookCount = g.Count(), MaxPrice = g.Max(b => b.Price) })
+        .ToList();
+```
+
+
+```c#
+```
 
 
 
 
+*(to be completed)*
