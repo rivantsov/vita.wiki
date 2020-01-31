@@ -8,6 +8,8 @@
 - [INNER vs OUTER join](#inner)
 - [Returning entities from a query](#entities)
 - [Group-by and aggregates](#groupby)
+- [LINQ Includes - loading related entities](#include)
+- [Insert/Update/Delete with LINQ](#update)
 
 <a name="intro"/> 
 
@@ -87,7 +89,9 @@ If the property linking two entities is nullable, then the resulting join is OUT
 
 For example, *book.Publisher* property is non-nullable (publisher is required for a book), so the join in the SQL is INNER. But if you put *\[Nullable\]* attibute on the *Publisher* property, you will see an OUTER join. 
 
-Later we will see how to create explicit joins, including OUTER join - these are a bit tricky. 
+> One interesting case that does not come up often, but is worth mentioning - explicit OUTER JOIN (explicit in the sense using *join* keyword in c# LINQ). The technique involving *DefaultIfEmpty* method is described here: 
+[https://docs.microsoft.com/en-us/dotnet/csharp/linq/perform-left-outer-joins], and it is fully supported by *VITA* LINQ engine. 
+
 
 <a name="entities"/> 
 
@@ -142,7 +146,7 @@ We can also use aggregate functions without group-by, over entire table, possibl
         .Count();
 ```
 
-If you need to return multiple aggregates, just use fake group-by clause that groups all in a single group: 
+If we need to return multiple aggregates, then we use fake group-by clause (it groups all in a single group): 
 ```c#
   var progrBooksStats = session.EntitySet<IBook>()
         .Where(b => b.Category == BookCategory.Programming)
@@ -150,6 +154,16 @@ If you need to return multiple aggregates, just use fake group-by clause that gr
         .Select(g => new { BookCount = g.Count(), MaxPrice = g.Max(b => b.Price) })
         .ToList();
 ```
+
+<a name="include"/> 
+
+## LINQ Includes - loading related entities
+
+
+<a name="update"/> 
+
+## Insert/Update/Delete with LINQ
+
 
 
 ```c#
