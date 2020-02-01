@@ -5,7 +5,7 @@
 - [Data model: Entities](#entities)
 - [Entity App](#entityapp)
 - [Connect and run the app](#connect)
-- [Simple read/rrite operations](#readwrite)
+- [Simple read/write operations](#readwrite)
 - [Useful extensions for creating entities](#ext)
 - [List properties](#listprops)
 - [Logging and diagnostics](#logging)
@@ -203,7 +203,7 @@ We now have tables; as you see, column names and types are derived from the prop
 
 <a name="readwrite"/> 
 
-## Simple Read/Write Operations
+## Simple read/write operations
 Let's create a book and a publisher, save them in the database, and read back. The first step is opening an entity session. Think of a session like an active connection to the database; it is responsible for all read/write operations, and tracking the entities that had been modified.  
 
 ```c#
@@ -219,12 +219,36 @@ Let's create a book and a publisher, save them in the database, and read back. T
     bk.Publisher = pub;
     session.SaveChanges();
     
+    var bkId = bk.Id; // Identity-generated value
+    
     //check book counts
     var bkCount = session.EntitySet<IBook>().Count();
     Console.WriteLine($"Done. Create publisher and a book. Book count in db: {bkCount} ");
 ```
 
-Once we execute this code, we can go to *SMS* and verify that records are actually there. The code uses dynamic LINQ statement to retrieve the book count at the end of the snippet. The *EntitySet<>()* method returns *IQueryable<>* which can be used to build LINQ expressions that will be translated in SQL and sent to the database. We will see more complex LINQ queries later.
+Once we execute this code, we can go to *SMS* and verify that records are actually there in the database. The code uses dynamic LINQ statement to retrieve the book count at the end of the snippet. The *EntitySet<>()* method returns *IQueryable<>* which can be used to build LINQ expressions that will be translated in SQL and sent to the database. 
+Let's see how to load a book by Id, update it, and delete it: 
+
+```c#
+      var session = _app.OpenSession();
+      // find publisher - needed to create a book
+      var pub = session.EntitySet<IPublisher>().First(); 
+
+      // Create book
+      var bk = pub.NewBook("Linux programming", BookCategory.Programming, 350, 19.9m);
+      session.SaveChanges();
+      var bkId = bk.Id;
+      
+      // Update it
+      session = _app.OpenSession(); // open fresh session
+      bk = session.GetEntity<IBook>(bkId);
+      bk.Description = "Linux hacker guide";
+      session.SaveChanges();
+
+      // Delete it
+      session.DeleteEntity(bk);
+      session.SaveChanges(); 
+```
 
 <a name="ext"/> 
 
