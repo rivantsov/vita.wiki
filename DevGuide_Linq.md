@@ -1,6 +1,4 @@
-**(UNDER CONSTRUCTION)**
-
-# VITA Developer Guide - LINQ Operations
+# VITA Developer Guide - LINQ
 
 ## Contents
 - [Introduction](#intro)
@@ -240,9 +238,9 @@ Note that the source entitySet/table can be any set of joined tables, not necess
 > See TestLinqNonQuery_Update unit test in *VITA* repo for more complex examples. 
 
 ### Deletes
-For Delete statement, the base query must contain eithor of: 
+For Delete statements the base query output should be: 
 1. The entity instance to delete
-2. Or the primary key(s) of the records to delete
+2. Or just the primary key of the records to delete
 
 Let's see how to delete all expensive (>20$) books: 
 ```c#
@@ -257,11 +255,10 @@ var delQuery2 = session.EntitySet<IBook>()
                .Select(b => b.Id);
 session.ExecuteDelete<IBook>(delQuery2);
 ```
-Again, the query might be based on any entity/table, or a join of entities. 
+As before, the base query might be built from any entity or a join of entities. 
 
 ### Scheduling non-queries instead of immediate execution
-The LINQ-based we have just shown are executed immediately. However, in many cases it is desirable to run the query later, when the *session.SaveChanges* is called - so that the command runs in the context of transaction that saves other changes in entities. 
+The LINQ-based non-query commands we have just shown were executed immediately. However, in many cases it is desirable to run the query within the context of a larger update operation by the *session.SaveChanges*. 
 
-To achieve this, instead of *session.ExecuteXXX* methods, use their *ScheduleXXX* counterpats: 
-*ScheduleInsert*, *ScheduleUpdate*, *ScheduleDelete*. You have an extra option with these methods: you can execute LINQ-based statement either at the beginning, or at the end of the *SaveChanges* actions. 
+We can do this if we schedule commands instead of executing them. So instead of *session.ExecuteXXX* methods, use their *ScheduleXXX* counterpats: *ScheduleInsert*, *ScheduleUpdate*, *ScheduleDelete*. There is an extra option with these methods: you can execute LINQ-based non-query either at the beginning, or at the end of the *SaveChanges* action sequence. 
 
