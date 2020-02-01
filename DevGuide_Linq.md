@@ -28,7 +28,7 @@ Any data operation starts with opening an entity session:
 ```c#
   var session = booksApp.OpenSession();
 ```
-> NOTE: We use a simplified way to open session, a shortcut. In majority of cases you will be using the *OperationContext* to open sessions - this object carries the identity of the current user (even if it is system or anonymous user), so that all data access operations are associated with the current user. 
+> NOTE: We use a simplified way to open session, a shortcut. In majority of cases you will be using the *OperationContext* to open sessions - this object carries the identity of the current user (even if it is a system or anonymous user), so that all data access operations are executed in a specific user context. 
 
 Let's write a non-trivial *LINQ* query, and then briefly comment on its elements. Let's find first 5 books with an author with first name "John", ordered by price, and return tuples (title, publisher name):  
 
