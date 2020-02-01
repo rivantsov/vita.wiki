@@ -158,6 +158,53 @@ If we need to return multiple aggregates, then we use fake group-by clause (it g
 <a name="include"/> 
 
 ## LINQ Includes - loading related entities
+When working with databases and accessing data from code, we try to accomplish the task using minimum roundtrips (calls) to the database. 
+In regards to this challenge of minimizing number of *SQLs* executed, there is one well known 'bad' pattern called 'N+1' problem. Let's illustrate it with an example. We load a number of books and then printout 
+
+```c#
+  var progBooks = session.EntitySet<IBook>()
+          .Where(b => b.Category == BookCategory.Programming)
+          .ToList(); 
+  foreach(var bk in progBooks)
+    Console.WriteLine(bk.Title + ", by " + bk.Publisher.Name); //causes load of Publisher
+```
+The first query retrieves all programming books. Then the *foreach* loop prints out books' titles and publishers' names. Inside the loop, the expression *bk.Publisher* triggers automatic 'lazy' load of the related *IPublisher* entity. Therefore the execution of the code results in (N + 1) *SQL* queries executed, N for publishers, and '1' for initial book query. 
+
+This is obviously very inefficient. Much better way would be to query all referenced publishers before the loop and right after the books query. *VITA* LINQ engine implements the *Include* facility that in fact does this automatically, with just a hint required from the programmer. 
+
+Here is how you add an *Include* call that fixes the problem in the previous code:   
+
+```c#
+  var progBooks2 = session.EntitySet<IBook>()
+        .Where(b => b.Category == BookCategory.Programming)
+        .Include(b => b.Publisher) 
+        .ToList();
+  foreach(var bk in progBooks)
+    Console.WriteLine(bk.Title + ", by " + bk.Publisher.Name); // no extra SQLs
+```
+
+The *LINQ* engine does the following: 
+1. Executes the books query and retrieves a set of books
+1. Collects the *Publisher_Id* foreign key column values from all loaded books
+1. Executes the query against the *Publisher* table 
+1. Runs through all loaded books and assigns the *book.Publisher* property looking up the value in loaded publishers list
+
+The total number of queries is two - one for books and one for publishers, much better than N+1. 
+
+What if we need to printout books' authors as well? You can *Include* the lists, and many-to-many lists as well. We can add another call like '.Include(b => b.Authors)'. 
+
+Or we can specify multiple targets in a single *Include* call using an auto-object: 
+ 
+```c#
+  session.LogMessage("Running final Include example"); 
+
+  var progBooks3 = session.EntitySet<IBook>()
+        .Where(b => b.Category == BookCategory.Programming)
+        .Include(b => new { b.Publisher, b.Authors })
+        .ToList();
+```
+
+You can see the effect of the include if you inspect the log file. Run the code in the accompanying app (in VitaGuideDemo  repo) and open the *\_bookStore.log* file in the bin folder. Notice the *LogMessage* call in the code above - the message will help you find the location in the log file. The *Include* calls are specially marked in log file by 'Start/end include' tags.   
 
 
 <a name="update"/> 

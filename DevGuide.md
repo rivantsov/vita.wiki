@@ -236,10 +236,10 @@ Let's see how to load a book by Id, update it, and delete it:
       bk = session.GetEntity<IBook>(bkId);
       
       // update
-      bk.Description = "Linux hacker guide";
+      bk.Description = "Hacker's handbook";
       session.SaveChanges();
 
-      // Delete it
+      // delete
       session.DeleteEntity(bk);
       session.SaveChanges(); 
 ```
