@@ -265,5 +265,3 @@ The LINQ-based we have just shown are executed immediately. However, in many cas
 To achieve this, instead of *session.ExecuteXXX* methods, use their *ScheduleXXX* counterpats: 
 *ScheduleInsert*, *ScheduleUpdate*, *ScheduleDelete*. You have an extra option with these methods: you can execute LINQ-based statement either at the beginning, or at the end of the *SaveChanges* actions. 
 
-
-*(to be completed)*
