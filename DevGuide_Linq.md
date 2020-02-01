@@ -22,7 +22,7 @@ https://github.com/rivantsov/VitaGuideSample
 
 The sample application models a very simple online bookstore with books, publishers, authors. 
 
-<a name="intro"/> 
+<a name="basic"/> 
 
 ## Basic LINQ operations
 Any data operation starts with opening an entity session: 
