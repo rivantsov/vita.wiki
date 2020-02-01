@@ -88,7 +88,7 @@ If the property linking two entities is nullable, then the resulting join is OUT
 For example, *book.Publisher* property is non-nullable (publisher is required for a book), so the join in the SQL is INNER. But if you put *\[Nullable\]* attibute on the *Publisher* property, you will see an OUTER join. 
 
 > One interesting case that does not come up often, but is worth mentioning - explicit OUTER JOIN (explicit in the sense using *join* keyword in c# LINQ). The technique involving *DefaultIfEmpty* method is described here: 
-[https://docs.microsoft.com/en-us/dotnet/csharp/linq/perform-left-outer-joins], and it is fully supported by *VITA* LINQ engine. 
+[Perform left outer joins](https://docs.microsoft.com/en-us/dotnet/csharp/linq/perform-left-outer-joins), and it is fully supported by *VITA* LINQ engine. 
 
 
 <a name="entities"/> 
