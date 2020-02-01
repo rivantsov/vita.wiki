@@ -231,17 +231,12 @@ Let's see how to load a book by Id, update it, and delete it:
 
 ```c#
       var session = _app.OpenSession();
-      // find publisher - needed to create a book
-      var pub = session.EntitySet<IPublisher>().First(); 
-
-      // Create book
-      var bk = pub.NewBook("Linux programming", BookCategory.Programming, 350, 19.9m);
-      session.SaveChanges();
-      var bkId = bk.Id;
       
-      // Update it
+      // load 
       session = _app.OpenSession(); // open fresh session
       bk = session.GetEntity<IBook>(bkId);
+      
+      // update
       bk.Description = "Linux hacker guide";
       session.SaveChanges();
 
