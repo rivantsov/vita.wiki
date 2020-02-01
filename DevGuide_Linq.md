@@ -260,5 +260,5 @@ As before, the base query might be built from any entity or a join of entities.
 ### Scheduling non-queries instead of immediate execution
 The LINQ-based non-query commands we have just shown were executed immediately. However, in many cases it is desirable to run the non-query within the context of a larger update operation triggered by the *session.SaveChanges*. 
 
-We can do this if we schedule commands instead of executing them. So instead of *session.ExecuteXXX* methods, use their *ScheduleXXX* counterpats: *ScheduleInsert*, *ScheduleUpdate*, *ScheduleDelete*. There is an extra option with these methods: you can execute LINQ-based non-query either at the beginning, or at the end of the *SaveChanges* action sequence. 
+We can do this if we schedule commands instead of executing them. So instead of *session.ExecuteXXX* methods, use their *ScheduleXXX* counterpats: *ScheduleInsert*, *ScheduleUpdate*, *ScheduleDelete*. There is an extra option with these methods: you can choose to run the non-query either at the beginning or at the end of the *SaveChanges* action sequence. 
 
