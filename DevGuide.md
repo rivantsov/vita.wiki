@@ -233,7 +233,6 @@ Let's see how to load a book by Id, update it, and delete it:
       var session = _app.OpenSession();
       
       // load 
-      session = _app.OpenSession(); // open fresh session
       bk = session.GetEntity<IBook>(bkId);
       
       // update
