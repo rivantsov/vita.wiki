@@ -206,16 +206,58 @@ Or we can specify multiple targets in a single *Include* call using an auto-obje
 
 You can see the effect of the include if you inspect the log file. Run the code in the accompanying app (in VitaGuideDemo  repo) and open the *\_bookStore.log* file in the bin folder. Notice the *LogMessage* call in the code above - the message will help you find the location in the log file. The *Include* calls are specially marked in log file by 'Start/end include' tags.   
 
-
 <a name="update"/> 
 
 ## Insert/Update/Delete with LINQ
+LINQ queries in *VITA* are not limited to SELECT statements only. You can use LINQ expressions to formulate SQL commands that insert, update or delete multiple records based on some criteria. The process is two-step: first you define the 'base' query; then you execute it using one of the special session's method. 
 
-
+### Inserts
+The base query for insert-type statements must return an auto-type with properties matching the properties of entity being inserted. For example, let's create a command to copy books from one publisher to another:
 
 ```c#
+  var booksToCopy = session.EntitySet<IBook>()
+        .Where(b => b.Publisher == pub1)
+        .Select(b => new { b.Category, b.Title, b.Description, b.Price, 
+                       b.PageCount, Publisher_Id = pub2.Id});
+  session.ExecuteInsert<IBook>(booksToCopy);
 ```
+Book table's primary key Id is identity column, values are generated on insert, so we do not list it in the base query output. We list all columns/properties that must be copied. For publisher reference, we have to use the exact name of the foreign key column, *Publisher_id* - that's how it works. The base query *booksToCopy* is then passed to the *ExecuteInsert* method; the base query serves as a data source for the INSERT statement. 
 
+### Updates
+For updates, the base query output should contain: 
+1. Primary key value (Id)
+2. Properties that should be updated with new values. 
+
+Let's say we want reduce price by 10% on all programming books: 
+
+```c#
+  var updateQuery = session.EntitySet<IBook>()
+         .Where(b => b.Category == BookCategory.Programming)
+         .Select(b => new { b.Id, Price = b.Price * 0.9m });
+  session.ExecuteUpdate<IBook>(updateQuery);
+```
+Note that the source entitySet/table can be any set of joined tables, not necessarily the one being updated. 
+> See TestLinqNonQuery_Update unit test in *VITA* repo for more complex examples. 
+
+### Deletes
+For Delete statement, the base query must contain eithor of: 
+1. The entity instance to delete
+2. Or the primary key(s) of the records to delete
+
+Let's see how to delete all expensive (>20$) books: 
+```c#
+  var delQuery = session.EntitySet<IBook>()
+                 .Where(b => b.Price > 20);
+  session.ExecuteDelete<IBook>(delQuery);
+```
+With base query returning primary keys:
+```c#
+var delQuery2 = session.EntitySet<IBook>()
+               .Where(b => b.Price > 20)
+               .Select(b => b.Id);
+session.ExecuteDelete<IBook>(delQuery2);
+```
+Again, the query might be based on any entity/table, or a join of entities. 
 
 
 
