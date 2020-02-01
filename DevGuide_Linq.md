@@ -259,6 +259,11 @@ session.ExecuteDelete<IBook>(delQuery2);
 ```
 Again, the query might be based on any entity/table, or a join of entities. 
 
+### Scheduling non-queries instead of immediate execution
+The LINQ-based we have just shown are executed immediately. However, in many cases it is desirable to run the query later, when the *session.SaveChanges* is called - so that the command runs in the context of transaction that saves other changes in entities. 
+
+To achieve this, instead of *session.ExecuteXXX* methods, use their *ScheduleXXX* counterpats: 
+*ScheduleInsert*, *ScheduleUpdate*, *ScheduleDelete*. You have an extra option with these methods: you can execute LINQ-based statement either at the beginning, or at the end of the *SaveChanges* actions. 
 
 
 *(to be completed)*
