@@ -184,7 +184,7 @@ Here is how you add an *Include* call that fixes the problem in the previous cod
 The *LINQ* engine does the following: 
 1. Executes the books query and retrieves a set of books
 1. Collects the *Publisher_Id* foreign key column values from all loaded books
-1. Executes the query against the *Publisher* table 
+1. Executes the query against the *Publisher* table filtering by the list of IDs from the previous step 
 1. Runs through all loaded books and assigns the *book.Publisher* property looking up the value in loaded publishers list
 
 The total number of queries is two - one for books and one for publishers, much better than N+1. 
