@@ -386,7 +386,7 @@ For a complex system like an ORM, it is important to be able to see what's going
 
 The resulting log will mostly contain SQL statements executed, with stats (time, # of records), and errors if any. If you want a separate errors-only file, you can assign the *ErrorLogPath* property - this file will contain errors only, without verbose output. 
 
-To retrieve the last executed SQL in code (often happen in testing and debugging), get the last Db command like this:
+To retrieve the last executed SQL in code (while testing or debugging), get the last Db command like this:
 
 ```c#
   var book = session.GetEntity<IBook>(bookId); 
