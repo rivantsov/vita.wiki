@@ -114,6 +114,7 @@ Naturally, books have authors. Authors/books is a many-to-many relation, so we u
   }
 ```
 Notice a composite primary key on *IBookAuthor* table - the actual key on the table will be based on foreign key columns: (Book_id, Author_Id). 
+
 We have a data model with four entities. Let's see how it works - let's create the application and run it. We will see our entities turn into database tables.  
 
 <a name="entityapp"/> 
