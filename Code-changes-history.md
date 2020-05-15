@@ -1,3 +1,7 @@
+## Version 3.0.3, May 15, 2020 - Patch release
+* Fixed CreatePrimaryKey method for composite-over-composite keys
+* Fixed LINQ *list.Contains(long values)* expressions in MS SQL Server for long (BIGINT) columns/lists.
+
 ## Version 3.0.0-3.0.2, Jan 13, 2020 - ASP.NET-Core Web API integration, Logging to database
 * Solution moved to **Visual Studio 2019** and .NET Core 3.1 SDK. Read the *SourceCodeOverview.txt* for instructions of additonal setup you need to run the tests; you need to create *VitaBooksLogs* empty database and adjust connection string in WebTests project.
 
