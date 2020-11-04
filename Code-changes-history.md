@@ -1,3 +1,11 @@
+## Version 3.0.4, Nov 3, 2020 - Patch release
+* Fix - Logging to file in Web app
+* Fix: Aggregate over int column throwing exception
+* Fix for issue 146 - exception thrown on entity ref assignment
+* Hooked AppEvents.Connected event
+* Fixed use of default size in Size attr (issue #132)
+* Added ILogFileWriter interface (issue #121)
+
 ## Version 3.0.3, May 15, 2020 - Patch release
 * Fixed CreatePrimaryKey method for composite-over-composite keys
 * Fixed LINQ *list.Contains(long values)* expressions in MS SQL Server for long (BIGINT) columns/lists.
