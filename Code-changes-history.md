@@ -1,3 +1,8 @@
+## Version 3.0.5. Nov 4, 2020
+* For MS SQL Server the provider is changed to Microsoft.Data.SqlClient (from System.Data.SqlClient). See https://www.sqlservercentral.com/blogs/moving-to-a-new-sqlclient for more info. Important: if you reference the SqlClient classes directly in your code, you need to switch to this package as well. 
+* Restored NoColumn attribute functionality - the attribute marks entity property that has no underlying column, it is in-memory only value in entity.
+* Internal changes to projects - removed AssemblyInfo.cs files, switched to using only info in .csproj files; latest recommended arrangement.   
+
 ## Version 3.0.4, Nov 3, 2020 - Patch release
 * Fix - Logging to file in Web app
 * Fix: Aggregate over int column throwing exception
