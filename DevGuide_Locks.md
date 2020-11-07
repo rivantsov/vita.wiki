@@ -51,7 +51,7 @@ The *GetEntity* method with lock option starts a transaction and executes a sele
 For a READ operation: 
 * Load document header using *SharedRead* option; this will start a transaction;
 * Load document details - all other related records that are part of the document;
-* call *session.Release* to release the lock. The method simply aborts the current transaction;
+* call *session.ReleaseLocks* to release the lock(s). The method simply aborts the current transaction;
 
 For a WRITE operation: 
 * Load document header using *ForUpdate* option; this will start a transaction;
