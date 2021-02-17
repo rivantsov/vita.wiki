@@ -1,3 +1,12 @@
+## Version 3.1.0. Feb 16, 2021
+The biggest addition is a first draft of GraphQL integration - and a sample GraphQL server with ASP.NET Core and [NGraphQL](https://github.com/rivantsov/ngraphql). There is one advanced feature that I introduced to Core VITA code - a SmartLoad facility. It is a solution for the (N+1) problem in GraphQL, but I see it absolutely useful in general, outside of GraphQL context. SmartLoad is about automatically batch-loading the related entities, just like with Include's, but without explicitly specifying the Include expressions in the original query. I will write a separate doc about this feature and how it works. 
+
+Other fixes: 
+* Fix for problem of loading list properties with includes, when empty lists results were not registered as empty, and caused repeated db calls to load them again. 
+* SelectMany LINQ method worked incorrectly, returning nulls instead of objects; now fixed. 
+* For many-to-many list properties, the link entity is now available through *EntityHelper.GetLinkEntities* help method. This makes it possible to have extra properties on link entities.
+  
+
 ## Version 3.0.5. Nov 4, 2020
 * For MS SQL Server the provider is changed to Microsoft.Data.SqlClient (from System.Data.SqlClient). See https://www.sqlservercentral.com/blogs/moving-to-a-new-sqlclient for more info. Important: if you reference the SqlClient classes directly in your code, you need to switch to this package as well. 
 * Restored NoColumn attribute functionality - the attribute marks entity property that has no underlying column, it is in-memory only value in entity.
