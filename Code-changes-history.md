@@ -5,7 +5,7 @@ Other fixes:
 * Fix for problem of loading list properties with includes, when empty lists results were not registered as empty, and caused repeated db calls to load them again. 
 * SelectMany LINQ method worked incorrectly, returning nulls instead of objects; now fixed. 
 * For many-to-many list properties, the link entity is now available through *EntityHelper.GetLinkEntities* help method. This makes it possible to have extra properties on link entities.
-* For Web API: Jwt token info is now available in OperationContext under keys defined in VitaJwtTokenHandler.  
+* For Web API: Jwt token info is now available in OperationContext under keys defined in *VitaJwtTokenHandler* class.  
   
 
 ## Version 3.0.5. Nov 4, 2020
