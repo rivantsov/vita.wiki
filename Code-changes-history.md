@@ -1,3 +1,26 @@
+## Version 3.3. June 17, 2021
+* Custom LINQ functions implemented as SQL expressions . 
+* DB-computed members (generated columns), based on SQL expressions) 
+
+You can now define a static function (extension method) that you can use in LINQ queries against the database, and it will be implemented as a custom SQL expression inside the final SELECT query. You define SQL expressions, one per each server type, using SqlExpression attribute. Here is a DbAddYears function: 
+https://github.com/rivantsov/vita/blob/476983f2b5927da8207c4d5fd06e17ebce72091b/src/6.UnitTests/Vita.Testing.BasicTests/MiscTests_Model.cs#L138
+
+and here how you use it: 
+https://github.com/rivantsov/vita/blob/476983f2b5927da8207c4d5fd06e17ebce72091b/src/6.UnitTests/Vita.Testing.BasicTests/MiscTests.cs#L363
+
+DB-computed members are similar - an entity member that has an underlying SQL Expression. There are 3 types of DB-computed members: 
+1. Expression only - there is no DB column, entity member value is computed from a give SQL snippet in SELECTs
+2. Column (aka Virtual Column) - column in db table without actual storage, it is calculated by database on the fly
+3. Stored column - the column is computed on create/update and the value is stored in the table row. 
+
+Not all servers support both virtual and stored columns. Oracle does not support Stored columns; Postgres does not support Virtual. Additional trouble is with DB upgrade. Servers parse and reformat the expression when creating generated columns, so detecting diff db/entities is a challenge. For MS SQL, MySql, Postgres - start with custom expr, start the app, look at reformatted expr, and replace the value in the attribute with the value now in the database. For your convenience, VITA prints out both expressions to Debug output when DB upgrade detects the difference. 
+
+For Oracle, things are much worse. Expression is available but it is stored in LONG column - Oracle deprecated LONG data type long ago, and currently there is no way to read the value with .NET Oracle provider. So for Oracle, it's all or nothing - there's a static flag in OracleDbDriver that controls this. 
+
+Here is an example of DB computed columns: 
+
+https://github.com/rivantsov/vita/blob/476983f2b5927da8207c4d5fd06e17ebce72091b/src/6.UnitTests/Vita.Testing.BasicTests/MiscTests_Model.cs#L74
+
 ## Version 3.1.0. Feb 16, 2021
 The biggest addition is a first draft of GraphQL integration - and a sample GraphQL server with ASP.NET Core and [NGraphQL](https://github.com/rivantsov/ngraphql). The majority of the GraphQL service is outside VITA code. But there is one advanced feature added in VITA to support GraphQL: the SmartLoad facility. It is a solution for the (N+1) problem in GraphQL, but I see it absolutely useful in general, outside of GraphQL context. SmartLoad is about automatically batch-loading the related entities, just like with Include's, but without explicitly specifying the Include expressions in the original query. I will write a separate doc about this feature and how it works. 
 
