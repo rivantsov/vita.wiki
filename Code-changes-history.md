@@ -1,3 +1,8 @@
+## Version 3.4. Sep 9, 2021
+* DbSettings.UpgradeSettings.IgnoreDbObjects - list of names of objects to ignore when upgrading db schema. Useful when you have some artifacts created manually or thru migrations; add full object name to this list to prevent auto schema upgrade process from deleting it
+* Alternatively you can handle app.DataSourceEvents.DbUpgrading event to intercept db upgrade process. This event had been extended, it is fired several times at different stages of upgrade process
+ 
+
 ## Version 3.3. June 17, 2021
 * Custom LINQ functions implemented as SQL expressions . 
 * DB-computed members (generated columns), based on SQL expressions) 
