@@ -3,6 +3,17 @@
 * "Modernized solution" a bit - moved nuget package generation to 'make package on build', in Release mode. Switched symbol packages to newer format 'snupkg'
 * Big internal refactoring. Encountered a real-world case, a database for which the db-first code generator could not produce the entities code that would not fail at startup (model build errors). The specific trouble was a widespread use of composite primary and foreign keys. After a few attempts of small fixes, had to take it seriously - make a full investigation and analysis, understand the cause, and do a large refactoring of model-build methods, specifically Keys building process. Finally its done, looks like all working, including this puzzling database that started it all. 
 * Fixed a few other minor things, including investigating and fixing/not-fixing a few issues
+* (Dec 18) Renamed *vdbtool* to **vitadbtool** and packed it as a nuget tool package **Vita.VitaDbTool**. Now you can directly install it into your environment; run in command window: 
+
+```
+dotnet tool install Vita.Vitadbtool --global 
+```   
+After installing you can run code gen by calling: 
+```
+  vitadbtool dbupdate codeGen.cfg
+```
+
+Note that parameters syntax changed slightly, run 'vitadbtool -h' to see help screen.  
 
 
 ## Version 3.4. Sep 9, 2021
